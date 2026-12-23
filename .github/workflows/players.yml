@@ -64,7 +64,7 @@ jobs:
         run: |
           node tools/check.js
           mkdir _site
-          cp -r *.html *.js *.css img _site/
+          cp -r *.html *.js *.css *.png *.svg *.jpg *.xml *.webmanifest img _site/
       - if: steps.pages.outputs.on == 'yes'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       - if: steps.pages.outputs.on == 'yes'

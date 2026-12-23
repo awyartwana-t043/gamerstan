@@ -60,7 +60,8 @@ out = swap(out, '`<img src="img/${g.id}-${i + 1}.webp" width="1100" height="619"
 
 fs.mkdirSync(path.join(to, "img"), { recursive: true });
 // claude.ai sets its own security rules, so the ones of the site stay out of the copy
-fs.writeFileSync(path.join(to, "index.html"), page.replace(/ *<meta http-equiv="Content-Security-Policy"[^>]*>\n/, ""));
+fs.writeFileSync(path.join(to, "index.html"), page.replace(/ *<meta http-equiv="Content-Security-Policy"[^>]*>\n/, "")
+  .replace(/<title>[^<]*<\/title>/, "<title>گەیمەرستان</title>").replace(/ *<!-- گووگڵ[\s\S]*?کۆتایی گووگڵ -->\n/, ""));
 for (const f of code) f === "app.js" ? fs.writeFileSync(path.join(to, f), out) : fs.copyFileSync(path.join(root, f), path.join(to, f));
 const copy = f => fs.copyFileSync(path.join(root, "img", f), path.join(to, "img", f));
 const both = {};

@@ -1,6 +1,7 @@
 """Downloads the official pictures of every game and prepares them for the site.
 python3 tools/pictures.py            all games
 python3 tools/pictures.py id id ...  only these games
+python3 tools/pictures.py --soon     games that are not out yet and pictures for the news (wide and small only)
 
 img/<id>.webp      wide picture, 1600 px
 img/<id>-s.webp    small picture, 640x360
@@ -144,6 +145,13 @@ TRAILER = {
     'way-of-the-warrior': (['JPsnkWqIfaU/0', 'JPsnkWqIfaU/1', '7q_xRzWTI4E/2', 'JPsnkWqIfaU/2'], 'wiki:Way of the Warrior cover.png'),
 }
 
+# Not out yet, and news: screenshot number on Steam, or video/frame on YouTube
+SOON = {'stranger-heaven': (4260840, 7), 'metro-2039': (2590240, 0), 'tomb-raider': (3558670, 3), 'persona-4r': (2963950, 0), 'fable': (2769570, 0),
+    'state-of-decay-3': (1340720, 0), 'exodus': (3230960, 5), 'ff7-revelation': (4354570, 4), 'lords-2': (4767480, 2), 're-veronica': (4824610, 0),
+    'ac-vigil': (4413800, 7), 'judas': (388860, 0), 'clockwork': (2439280, 3), 'ill': (1757350, 7), 'witcher-4': (5660540, 5), 'bioshock': (4029400, 0),
+    'it-takes-2': (4377440, 0), 'metroid-ravenous': 'ku-vSTDNsT8/3', 'kirby': 'tUp_l5taUeY/2', 'injustice-3': 'pmnSKYhV1FI/1', 'gow-laufey': 'wtjGNj3tBtg/3',
+    'kh-4': 'FBlKkt0Vj3Y/1', 'zelda-film': 'nij2SeF120M/0#.055,.2,.87,1'}
+
 games = {}
 for line in re.findall(r'\{ id: "[^"]+", name: "[^"]+", date:.*', data):
     f = lambda p: (re.search(p, line) or [0, ''])[1]
@@ -216,15 +224,20 @@ def part(im, spec):
     at, _, upper = spec.split('@')[1].partition('*')
     return crop(im.crop((0, 0, im.width, round(im.height * float(upper or 1)))), 480, 720, float(at))
 
+def frame(f):
+    f, _, box = f.split('@')[0].partition('#'); video, n = f.split('/')
+    for size in ('maxres', 'sd', 'hq'):
+        try: im = picture(f"https://i.ytimg.com/vi/{video}/{size}{'default' if n == '0' else n}.jpg"); break
+        except Exception as e: last = e
+    else: raise last
+    if box: l, t, r, b = map(float, box.split(',')); im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
+    return trim(im)
+
+def soon(gid):
+    at = SOON[gid]; im = frame(at) if isinstance(at, str) else trim(picture(steam(at[0])[0][at[1]]))
+    save(crop(im, 1600, 900), gid, 74); save(crop(im, 640, 360), gid + '-s', 72); return gid, im.size
+
 def trailer(gid):
-    def frame(f):
-        f, _, box = f.split('@')[0].partition('#'); video, n = f.split('/')
-        for size in ('maxres', 'sd', 'hq'):
-            try: im = picture(f"https://i.ytimg.com/vi/{video}/{size}{'default' if n == '0' else n}.jpg"); break
-            except Exception as e: last = e
-        else: raise last
-        if box: l, t, r, b = map(float, box.split(',')); im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
-        return trim(im)
     def wiki(name):
         name = name.replace(' ', '_'); md5 = hashlib.md5(name.encode()).hexdigest()
         return picture(f'https://upload.wikimedia.org/wikipedia/en/{md5[0]}/{md5[:2]}/{name}')
@@ -253,6 +266,9 @@ def one(gid):
 
 if __name__ == '__main__':
     os.makedirs(os.path.join(root, 'img'), exist_ok=True)
+    if '--soon' in sys.argv:
+        with ThreadPoolExecutor(5) as pool: print(*pool.map(soon, [a for a in sys.argv[2:]] or SOON))
+        sys.exit()
     with ThreadPoolExecutor(6) as pool: done = list(pool.map(one, sys.argv[1:] or games))
     for gid, _, e, _ in done:
         if e: print('failed:', gid, e)

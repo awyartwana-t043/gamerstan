@@ -22,8 +22,8 @@
     return [day && +day, m && MONTHS[L][m - 1], y].filter(Boolean).join(" ");
   };
   // ئەگەر Steam بۆ یارییەک وەڵامی نەدابێتەوە، کاتی ژمارە کۆنەکە پیشان دەدەین
-  const liveTime = g => {
-    const d = new Date(g && LIVE.old[g.id] || LIVE.at), two = n => String(n).padStart(2, "0");
+  const liveTime = (g, at = LIVE.at) => {
+    const d = new Date(g && LIVE.old[g.id] || at), two = n => String(n).padStart(2, "0");
     return `${d.getDate()} ${MONTHS[L][d.getMonth()]} ${d.getFullYear()} ${num(two(d.getHours()) + ":" + two(d.getMinutes()))}`;
   };
 
@@ -40,12 +40,19 @@
   const amount = s => `${{ about: t("approx") + " ", guess: t("approx") + " ", over: t("over") + " " }[s[4]] || ""}${units(s[0])}`;
   const who = x => say(WHO[x] || [x, x, x, x]);                            // ناوی یوتوبەر
 
+  // نرخ لە live.js: [ئێستا، ئاسایی، چەند لە سەد داشکاندن]، بە سەنت
+  const price = g => (LIVE.price || {})[g.id];
+  const off = g => price(g) ? price(g)[2] : 0;
+  const dollars = cents => num(`$${(cents / 100).toFixed(2)}`);
+  const priceTag = g => { const [now, full, cut] = price(g); return `${cut ? `<i class="off">−${cut}%</i> ` : ""}<b class="now">${dollars(now)}</b>${cut ? ` <s>${dollars(full)}</s>` : ""}`; };
+
   // هەر پێوەرێک: چۆن بەهاکەی دەخوێنینەوە و چۆن پیشانی دەدەین
   const SORTS = {
     live:   { text: "byLive",   get: live,            show: g => live(g) ? `${big(live(g))} <small>${t("online")}</small>` : t("unknown") },
     new:    { text: "byNew",    get: g => Date.parse(g.date), show: g => date(g.date.slice(0, 7)) },
     rating: { text: "byRating", get: g => g.rating || 0, show: g => g.rating ? num(`${g.rating}/100`) : t("unknown") },
     sales:  { text: "bySales",  get: copies,          show: g => copies(g) ? `${units(copies(g))}${g.sales[4] === "guess" ? ` <small>${t("estimate")}</small>` : ""}` : t(g.free ? "free" : "unknown") },
+    off:    { text: "byOff",    get: off,             show: g => price(g) ? priceTag(g) : t(g.free ? "free" : "unknown") },
     awards: { text: "byAwards", get: wins,            show: g => `${num(wins(g))} ${t("trophies")}` },
   };
   const sorted = (list, by) => [...list].sort((a, b) => SORTS[by].get(b) - SORTS[by].get(a));
@@ -85,7 +92,7 @@
   // لۆگۆی کۆمپانیا، لە logos.js
   const badge = c => LOGOS[c.id] ? `<svg class="badge" viewBox="${LOGOS[c.id][0]}" aria-hidden="true">${LOGOS[c.id][1]}</svg>` : "";
 
-  const studios = n => `<div class="studios">${COMPANIES.slice(0, n).map(c => `
+  const studios = (n, line) => `<div class="studios${line ? " row" : ""}">${COMPANIES.slice(0, n).map(c => `
     <a href="#c-${c.id}">${pic(c.games[0].id)}<span class="firm">${badge(c)}<b>${name(c)}</b></span><small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small><small>${num(gamesOf(c).length)} ${t("found")}</small></a>`).join("")}</div>`;
 
   // زنجیرە یارییەکان: بەشەکانی هەر زنجیرەیەک بە ڕیزی دەرچوون. ئەوەی پەڕەی هەبێت g ـی هەیە، ئەوانی تر تەنها ناو و ساڵ
@@ -97,8 +104,38 @@
   const chainCard = s => { const all = partsOf(s); return `<a href="#s-${s.id}">${pic(poster(s).id)}<b>${name(s)}</b><small>${num(all.length)} ${t(all.length > 10 ? "parts" : "partsFew")}${comma()}${span(all)}</small></a>`; };
   const chainCards = list => `<div class="studios">${list.map(chainCard).join("")}</div>`;
 
-  const posts = () => `<div class="posts">${ARTICLES.map(a => `
-    <a href="#a-${a.id}">${pic(a.img)}<small>${t(a.kind)}</small><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
+  // هەواڵ: نوێترین لە سەرەوەیە. "2026-12-22" دەکات بە "دوێنێ" یان "3 ڕۆژ لەمەوپێش" یان بەروار
+  const midnight = d => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
+  const daysTo = d => Math.round((midnight(d) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  const ago = d => { const n = -daysTo(d); return n === 0 ? t("todayNews") : n === 1 ? t("yesterday") : n > 1 && n < 8 ? `${num(n)} ${t("daysAgo")}` : date(d); };
+  const NEWS = [...ARTICLES].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  NEWS.unshift(...NEWS.splice(NEWS.findIndex(a => a.kind === "news"), 1));  // یەکەم و گەورەترین هەمیشە هەواڵە
+  const post = a => `<a href="#a-${a.id}">${pic(a.img)}<span><small>${t(a.kind)}${a.date ? `${comma()}${ago(a.date)}` : ""}</small><h3>${say(a.title)}</h3></span></a>`;
+  const posts = list => `<div class="posts">${list.map(post).join("")}</div>`;
+
+  /* یارییە داهاتووەکان */
+  const exact = x => x.date.length === 10;
+  const coming = () => SOON.filter(x => !exact(x) || daysTo(x.date) >= 0);  // کە دەرچوو، لە لیستەکە لادەچێت
+  const soonOf = id => SOON.find(x => x.id === id);
+  const when = x => exact(x) ? date(x.date) : x.date.endsWith("-late") ? `${t("late")} ${num(x.date.slice(0, 4))}` : num(x.date);
+  const left = x => { const n = daysTo(x.date); return n > 0 ? `<b class="n">${n}</b> ${t(n === 1 ? "dayLeft" : "daysLeft")}` : t(n ? "outNow" : "outToday"); };
+  const soonCard = x => `<a class="next" href="#u-${x.id}"><span class="shot">${pic(x.id)}<span class="left">${exact(x) ? left(x) : when(x)}</span></span><b>${name(x)}</b><small>${exact(x) ? `${when(x)}${comma()}` : ""}<bdi>${x.by}</bdi></small></a>`;
+
+  /* لیستی من: لەسەر ئامێرەکە پاشەکەوت دەکرێت */
+  const store = (key, value) => { try { if (value === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const MINE = { love: [], want: [], played: [], ...store("mine") };
+  const MARKS = {
+    love:   "M12 20.5 4.6 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.6.6.6-.6a4.8 4.8 0 0 1 6.8 0 4.8 4.8 0 0 1 0 6.8z",
+    want:   "M12 5v14M5 12h14",
+    played: "m5 12.5 4.5 4.5L19 7.5",
+  };
+  const marks = (id, keys) => `<div class="marks">${keys.map(k => `<button data-mark="${k}" data-id="${id}" aria-pressed="${MINE[k].includes(id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[k]}"/></svg><span>${t(k)}</span></button>`).join("")}</div>`;
+  const mineCount = () => new Set(Object.values(MINE).flat()).size;
+
+  // ڕیزێک کە لە مۆبایل بە لادا دەڕوات، و لە شاشەی گەورە وەک خۆیەتی
+  const row = (kind, cards) => `<div class="${kind} row" tabindex="-1">${cards.join("")}</div>`;
+  // سێ لینکی سەرەوەی پەڕەی یارییەکان، داهاتوو و داشکاندن
+  const chips = at => `<nav class="chips">${[["games", "games"], ["soon", "soonShort"], ["deals", "deals"]].map(([to, text]) => `<a href="#${to}"${to === at ? ' aria-current="page"' : ""}>${t(text)}</a>`).join("")}</nav>`;
 
   // وێنەی گەورەی سەرەوەی پەڕە، لەگەڵ ناو و دەقێکی کورت لەسەری
   const hero = (id, title, text, long) => `<section class="hero${SMALL.includes(id) ? " small" : ""}${long ? " long" : ""}">${wide(id)}<div class="over">${SMALL.includes(id) ? cover(id) : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
@@ -117,6 +154,8 @@
   const pop = (what, list, now, label) => `<button class="open" id="${what}" aria-expanded="false"${label ? ` aria-label="${label}: ${list.find(x => x[0] === now)[1]}"` : ""}><span dir="auto">${list.find(x => x[0] === now)[1]}</span>${arrow}</button>
     <div class="list">${list.length > 40 ? `<input type="search" class="seek" autocomplete="off" placeholder="${t("seek")}" aria-label="${t("seek")}">` : ""}${list.map(([v, text], i) => v === null ? `<p>${text}</p>` : `<button data-pick="${what}" data-v="${v}" aria-pressed="${v === now}" style="--i:${Math.min(i, 9)}">${text}</button>`).join("")}</div>`;
   const field = (what, list, now, label) => `<div class="pop field">${pop(what, list, now, label)}</div>`;
+
+  const GLASS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21"/></svg>`;
 
   /* ٤. ئەوەی بەکارهێنەر هەڵیبژاردووە */
   const F = { q: "", genre: "", mode: "", studio: "", sort: "live", free: false };  // فلتەرەکانی پەڕەی یارییەکان
@@ -138,19 +177,33 @@
   const best = () => `<div class="head"><h2 class="pop">${pop("best", RANKS.map(k => [k, t(k === "live" ? "top" : SORTS[k].text)]), rank)}</h2><a href="#rankings">${t("seeAll")}</a></div>
     <div id="ranked">${ranks(6, 3)}</div>`;
 
-  const home = () => `
+  // ڤیدیۆ نیوەچڵەکان: دوایین سەیرکراو لە سەرەوە
+  const halfway = () => {
+    const at = {};
+    Object.entries(WATCH).forEach(([id, list]) => list.forEach((w, i) => at[w[2].slice(0, 11)] = [gameOf(id), w, i]));
+    return Object.entries(WATCHED).filter(([first]) => at[first]).sort((a, b) => (b[1].when || 0) - (a[1].when || 0)).map(([first, old]) => [...at[first], old]);
+  };
+  const halfCard = ([g, [x, , , n], i, old]) => `<a class="next" href="#v-${i}-${g.id}"><span class="shot play">${pic(g.id)}${n ? `<span class="left">${t("part")} <b class="n">${old.i + 1}</b> ${t("outOf")} ${n}</span>` : ""}</span><b>${name(g)}</b><small>${who(x)}</small></a>`;
+
+  const home = () => {
+    const half = halfway().slice(0, 6), cheap = sorted(GAMES.filter(g => off(g) >= 20 && g.rating >= 85), "off").slice(0, 12), soon = coming().filter(exact).slice(0, 6);
+    return `
     <section class="hero first"><a class="screen" href="#g-${SHOW[now]}">${scene(gameOf(SHOW[now]))}</a>
       <div class="picks${play ? " auto" : ""}">${SHOW.map((id, i) => `<button data-show="${i}" aria-pressed="${i === now}" aria-label="${gameOf(id).name}">${pic(id)}</button>`).join("")}</div></section>
-    <section class="find"><h1>${t("tagline")}</h1><form id="find">${searchBox}<button class="button">${t("searchGo")}</button></form></section>
-    <section>${best()}</section>
+    <section class="find"><h1>${t("tagline")}</h1><button class="fake" data-ask>${GLASS}<span>${t("ask")}</span></button></section>
+    ${half.length ? `<section>${head("resume", "mine")}${row("nexts", half.map(halfCard))}</section>` : ""}
     <section><div class="head"><h2>${t("watchKurd")}</h2><a href="#games" data-see="kurd">${t("seeAll")}</a></div>
-      <div class="covers">${sorted(kurdish, "new").slice(0, 6).map(g => card(g, WATCH[g.id].filter(isKurdish).map(w => who(w[0])).join(comma()))).join("")}</div></section>
-    <section>${head("chainsAll", "chains")}<p class="lead">${t("chainsText")}</p>${chainCards(SERIES.slice(0, 6))}</section>
-    <section>${head("fresh", "games")}${cards(sorted(GAMES, "new").slice(0, 6), "new")}</section>
-    <section>${head("companies", "companies")}${studios(6)}</section>
-    <section>${head("latest", "articles")}${posts()}</section>`;
+      ${row("covers", sorted(kurdish, "new").slice(0, 12).map(g => card(g, WATCH[g.id].filter(isKurdish).slice(0, 2).map(w => who(w[0])).join(comma()))))}</section>
+    <section>${head("latest", "articles")}${posts(NEWS.slice(0, 4))}</section>
+    <section>${best()}</section>
+    ${soon.length ? `<section>${head("soon", "soon")}${row("nexts", soon.map(soonCard))}</section>` : ""}
+    ${cheap.length ? `<section>${head("deals", "deals")}${row("covers", cheap.map(g => card(g, priceTag(g))))}</section>` : ""}
+    <section>${head("chainsAll", "chains")}${row("studios", SERIES.slice(0, 12).map(chainCard))}</section>
+    <section>${head("fresh", "games")}${row("covers", sorted(GAMES, "new").slice(0, 12).map(g => card(g, SORTS.new.show(g))))}</section>
+    <section>${head("companies", "companies")}${studios(6, true)}</section>`;
+  };
 
-  const games = () => `<section><h1>${t("games")}</h1>
+  const games = () => `<section><h1>${t("games")}</h1>${chips("games")}
     <div class="filters">
       ${searchBox}
       ${field("genre", [["", t("allGenres")], ...Object.keys(GENRES).map(k => [k, GENRES[k][L]])], F.genre, t("genre"))}
@@ -170,12 +223,59 @@
     if (!more) shown = STEP;
     const words = plain(F.q).split(/\s+/).filter(Boolean);
     const list = sorted(GAMES.filter(g => {
-      const text = plain(`${g.name} ${g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")}`);
+      const text = plain(`${g.name} ${g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")} ${(WATCH[g.id] || []).map(w => (WHO[w[0]] || [w[0]]).join(" ")).join(" ")}`);
       return words.every(w => text.includes(w)) && (!F.genre || g.genre === F.genre) && (!F.mode || (F.mode === "kurd" ? kurdish.includes(g) : MODE[g.id] !== (F.mode === "story" ? "multi" : "story"))) && (!F.studio || gamesOf(COMPANIES.find(c => c.id === F.studio)).includes(g)) && (!F.free || g.free);
     }), F.sort);
     swap(find("list"), list.length
       ? `<p class="note">${num(list.length)} ${t("found")}</p>${cards(list.slice(0, shown), F.sort)}${list.length > shown ? `<button class="more" id="next"><span>${t("seeMore")}</span>${arrow}</button>` : ""}`
       : `<div class="empty"><p>${t("nothing")}</p><button id="clear" class="button">${t("clear")}</button></div>`);
+  };
+
+  const soonPage = () => {
+    const list = coming(), dated = list.filter(exact), rest = list.filter(x => !exact(x));
+    return `<section><h1>${t("soon")}</h1>${chips("soon")}<p class="lead">${t("soonText")}</p>
+      <div class="nexts">${dated.map(soonCard).join("")}</div>
+      ${rest.length ? `<h2 class="gap">${t("noDay")}</h2><div class="nexts">${rest.map(soonCard).join("")}</div>` : ""}</section>`;
+  };
+
+  // ڕۆژ، کاتژمێر و خولەک. هەر خولەکێک نوێ دەبێتەوە
+  const countdown = x => {
+    const ms = midnight(x.date) - Date.now();
+    if (ms <= 0) return `<p class="lead">${left(x)}</p>`;
+    return [[ms / 864e5, "daysLeft"], [ms / 36e5 % 24, "hoursLeft"], [ms / 6e4 % 60, "minsLeft"]].map(([n, text]) => `<div><strong class="n">${Math.floor(n)}</strong><span>${t(text)}</span></div>`).join("");
+  };
+  const upcoming = x => {
+    const chain = SERIES.find(s => s.id === x.series), kin = chain ? partsOf(chain).filter(p => p.g).map(p => p.g) : [];
+    const steam = x.steam && `https://store.steampowered.com/app/${x.steam}/`;
+    return `${hero(x.id, name(x), when(x))}<section class="game">
+      ${crumbs([["soon", t("soon")]])}
+      ${exact(x) ? `<div class="count" id="count">${countdown(x)}</div>` : ""}
+      <div class="intro"><div><p class="lead">${say(x.about)}</p>${marks(x.id, ["love", "want"])}</div>
+        <dl>${[["released", when(x)], ["maker", `<bdi>${x.by}</bdi>`], ["platforms", `<bdi>${x.on}</bdi>`], ...(chain ? [["chains", `<a href="#s-${chain.id}">${name(chain)}</a>`]] : [])].map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+      <h2>${t("trailer")}</h2>${INSIDE ? `<button class="film-box play" data-trailer="${x.trailer}" aria-label="${t("trailer")}">${pic(x.id)}</button>` : `<a class="film-box play" href="${YT}/watch?v=${x.trailer}" target="_blank" rel="noopener" aria-label="${t("onTube")}">${pic(x.id)}</a>`}
+      ${kin.length ? `<h2>${t("before2")}</h2>${fold("kin", cards(sorted(kin, "new"), "new"), kin.length, 4)}` : ""}
+      ${sources([...(x.src ? [[t("dateFrom"), x.src]] : []), ...(steam ? [[t(x.src ? "images" : "dateFrom"), steam]] : []), [t("trailer"), `${YT}/watch?v=${x.trailer}`]])}
+    </section>`;
+  };
+
+  const soldNote = () => `${t("dealsText")} ${t("updated")}: ${liveTime({ id: "" }, LIVE.sold)}.`;
+  const deals = () => {
+    const list = GAMES.filter(off).sort((a, b) => off(b) - off(a) || (b.rating || 0) - (a.rating || 0)), free = sorted(GAMES.filter(g => g.free), "live");
+    return `<section><h1>${t("deals")}</h1>${chips("deals")}<p class="lead">${soldNote()}</p>
+      ${list.length ? fold("deals", cards(list, "off"), list.length, 12) : `<div class="empty"><p>${t("noDeals")}</p></div>`}
+      <h2 class="gap">${t("alwaysFree")} <small>${num(free.length)}</small></h2>${fold("free", cards(free, "live"), free.length, 4)}</section>`;
+  };
+
+  const minePage = () => {
+    const half = halfway(), any = half.length || mineCount();
+    const part = key => {
+      const list = MINE[key].map(id => gameOf(id) || soonOf(id)).filter(Boolean).reverse(), old = list.filter(x => x.c), next = list.filter(x => !x.c);
+      return list.length ? `<h2 class="gap">${t(key)} <small>${num(list.length)}</small></h2>${next.length ? `<div class="nexts">${next.map(soonCard).join("")}</div>` : ""}${old.length ? `<div class="covers">${old.map(g => card(g, price(g) ? priceTag(g) : date(g.date.slice(0, 4)))).join("")}</div>` : ""}` : "";
+    };
+    return `<section class="mine"><h1>${t("mine")}</h1><p class="lead">${t("mineText")}</p>
+      ${half.length ? `<h2 class="gap">${t("resume")} <small>${num(half.length)}</small></h2><div class="nexts">${half.map(halfCard).join("")}</div>` : ""}
+      ${["love", "want", "played"].map(part).join("")}
+      ${any ? "" : `<div class="empty"><p>${t("mineEmpty")}</p><a class="button" href="#games">${t("games")}</a></div>`}</section>`;
   };
 
   const companies = () => `<section><h1>${t("companies")}</h1>${studios()}</section>`;
@@ -276,8 +376,8 @@
 
     return `${hero(g.id, name(g), MODES[MODE[g.id]][L])}<section class="game">
       ${crumbs([["companies", t("companies")], [`c-${g.c.id}`, name(g.c)]])}
-      <div class="intro"><div><p class="lead">${say(INTRO[g.id])}</p><button class="button" data-duel="${g.id}">${t("vs")}</button></div>
-        <dl>${[["maker", `<a class="firm" href="#c-${g.c.id}">${badge(g.c)}${name(g.c)}</a>`], ...(g.chain ? [["chains", `<a href="#s-${g.chain.id}">${name(g.chain)}</a>`]] : []), ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", t(g.free ? "free" : "paid")]]
+      <div class="intro"><div><p class="lead">${say(INTRO[g.id])}</p>${marks(g.id, ["love", "want", "played"])}<button class="button" data-duel="${g.id}">${t("vs")}</button></div>
+        <dl>${[["maker", `<a class="firm" href="#c-${g.c.id}">${badge(g.c)}${name(g.c)}</a>`], ...(g.chain ? [["chains", `<a href="#s-${g.chain.id}">${name(g.chain)}</a>`]] : []), ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", g.free ? t("free") : price(g) ? priceTag(g) : t("paid")]]
           .map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
 
       ${watch.length ? `<h2>${t("watch")}</h2><ul class="watch">${watch.join("")}</ul>` : ""}
@@ -286,6 +386,8 @@
         ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime(g)}${g.hub ? `<br>${t("hub")}` : g.pair ? `<br>${t("pair")}` : ""}`) : box(t("players"), "—", t(g.steam ? "steamless" : "nolive"))}
         ${s ? box(t(users ? "audience" : "sales"), amount(s), `${t(s[1])}${comma()}${t("asof")} ${date(s[2])}${s[4] === "guess" ? `<br>${t("salesGuess")}` : ""}`) : box(t("sales"), "—", t(g.free ? "freenote" : "nosales"))}
         ${!g.rating ? box(t("rating"), "—", t("nocritics")) : box(t("rating"), num(g.rating), `${t("critics")}<span class="bar"><span style="width:${g.rating}%"></span></span>`)}
+        ${price(g) ? box(t("onSteam"), dollars(price(g)[0]), `${off(g) ? `<i class="off">−${off(g)}%</i> <s>${dollars(price(g)[1])}</s><br>` : ""}<a href="https://store.steampowered.com/app/${g.req || g.steam[0]}/" target="_blank" rel="noopener">${t("buy")}</a>`)
+          : box(t("price"), g.free ? t("free") : "—", g.free ? "" : t(g.steam ? "noprice" : "notsold"))}
       </div>
 
       ${stars.length ? `<h2>${t("stars")}</h2><ul class="stars">${stars.join("")}</ul>` : ""}
@@ -349,7 +451,7 @@
   const put = (i, go) => {
     const [id] = film.list[i], was = WATCHED[film.first]?.at[id], at = was > 5 ? was - 3 : 0;
     Object.assign(film, { i, on: null, played: false });
-    if (go) { Object.assign(memory(), { i, id }); keep(); }
+    if (go) { Object.assign(memory(), { i, id, when: Date.now() }); keep(); }
     find("oops").hidden = true;
     if (!INSIDE) find("player").innerHTML = `<a href="${tubeLink(i)}" target="_blank" rel="noopener" class="play" aria-label="${t("onTube")}">${pic(film.g.id)}</a>`;
     else if (film.live) order("loadVideoById", { videoId: id, startSeconds: at });
@@ -388,7 +490,7 @@
     if (film.on !== id) return;                                            // هێشتا باسی بەشی پێشوو دەکات
     if (info.playerState === 1) film.played = true;
     if (!film.played) return;
-    const at = Math.floor(info.currentTime), long = info.duration || sec, old = Object.assign(memory(), { i: film.i, id });
+    const at = Math.floor(info.currentTime), long = info.duration || sec, old = Object.assign(memory(), { i: film.i, id, when: Date.now() });
     if (at > 5) {
       old.at[id] = long && at > long - 15 ? -1 : at;
       if (Date.now() - (film.kept || 0) > 5000) { film.kept = Date.now(); keep(); mark(); }   // هەر 5 چرکە جارێک پاشەکەوت دەکرێت
@@ -436,10 +538,14 @@
       <div class="versus">${versus()}</div><p class="note">${t("steam")}${comma()}${liveTime()}</p></section>`;
   };
 
-  const articles = () => `<section><h1>${t("articles")}</h1>${posts()}</section>`;
+  const articles = () => `<section class="paper"><h1>${t("articles")}</h1>${posts(NEWS)}</section>`;
 
-  const story = a => `${hero(a.img, say(a.title), "", true)}
-    <section class="story">${crumbs([["articles", t("articles")]])}${a.body[L].map(p => `<p>${say([p, p, p, p])}</p>`).join("")}${a.link ? `<a class="button" href="#${a.link}">${name(gameOf(a.link.slice(2)))}</a>` : ""}</section>`;
+  // دوگمەی خوارەوەی هەواڵ: دەچێتە سەر یارییەکە، یارییە داهاتووەکە یان داشکاندن
+  const linkName = link => link === "deals" ? t("deals") : name(gameOf(link.slice(2)) || soonOf(link.slice(2)));
+  const story = a => `${hero(a.img, say(a.title), `${t(a.kind)}${a.date ? `${comma()}${date(a.date)}` : ""}`, true)}
+    <section class="story">${crumbs([["articles", t("articles")]])}${a.body[L].map(p => `<p>${say([p, p, p, p])}</p>`).join("")}${a.link ? `<a class="button" href="#${a.link}">${linkName(a.link)}</a>` : ""}
+      ${a.src ? `<p class="note">${t("sources")}: ${a.src.map(([text, url]) => `<a href="${url}" target="_blank" rel="noopener"><bdi>${text}</bdi></a>`).join(comma())}</p>` : ""}</section>
+    <section><h2>${t("moreNews")}</h2>${posts(NEWS.filter(x => x !== a).slice(0, 4))}</section>`;
 
   /* ٦. ناوی سایتەکە و جوڵەکان */
   let drawn;                                                               // ناوەکە بە کام زمان کێشراوە
@@ -454,6 +560,8 @@
   // نیشانە سوورەکە دەخلیسکێت بۆ لای ئەوەی هەڵبژێردراوە
   const glide = (box, jump) => {
     const on = box.querySelector("[aria-current], [aria-pressed=true]"), mark = box.querySelector(".mark").style;
+    mark.opacity = on ? 1 : 0;                                             // "لیستی من" لە مێنیوی خوارەوەدا نییە
+    if (!on) return box.at = "";
     const at = [on.offsetLeft, on.offsetTop, on.offsetWidth, on.offsetHeight].join();
     if (jump && box.at === at) return;                                     // لە شوێنی خۆیەتی
     box.at = at;
@@ -498,7 +606,7 @@
 
   /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
   const filmOf = hash => { const [, i, id] = hash.match(/^v-(\d+)-(.+)$/) || [], g = id && gameOf(id), w = g && (WATCH[id] || [])[i]; return w && [g, w]; };
-  const PAGES = { games, companies, chains, rankings, compare, articles };
+  const PAGES = { games, soon: soonPage, deals, mine: minePage, companies, chains, rankings, compare, articles };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
     const id = hash.slice(2), kind = hash.slice(0, 2);
@@ -506,6 +614,7 @@
     const g = kind === "g-" && gameOf(id); if (g) return game(g);
     const v = filmOf(hash); if (v) return filmPage(...v);
     const s = kind === "s-" && SERIES.find(x => x.id === id); if (s) return chain(s);
+    const u = kind === "u-" && soonOf(id); if (u) return upcoming(u);
     const a = kind === "a-" && ARTICLES.find(x => x.id === id); if (a) return story(a);
     return home();
   };
@@ -522,6 +631,8 @@
     });
   };
 
+  let clockwork;                                                           // ڕۆژژمێری پەڕەی یارییە داهاتووەکان
+  const badgeMine = () => { const n = mineCount(); find("mine").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${n ? `<i class="n">${n > 99 ? "99" : n}</i>` : ""}`; };
   const show = () => {
     const hash = location.hash.slice(1), was = drawn === L && !calm.matches && places();
     document.documentElement.lang = ["ckb", "kmr-Arab", "ar", "en"][L];
@@ -529,7 +640,7 @@
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
     if (drawn !== L) document.querySelectorAll(".logo").forEach(e => e.innerHTML = logo());
     drawn = L;
-    const at = /^[cgv]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
+    const at = /^(u-|soon$|deals$)/.test(hash) ? "games" : /^[cgv]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
     document.querySelectorAll("#menu a").forEach(a => {
       a.lastElementChild.textContent = t(a.dataset.icon);
       a.dataset.icon === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
@@ -537,15 +648,86 @@
     menu.forEach(a => a.moving && a.moving.cancel());
     glide(find("menu"));
     if (was) settle(was);
+    find("ask").innerHTML = GLASS; find("ask").ariaLabel = t("searchGo");
+    find("mine").ariaLabel = t("mine"); hash === "mine" ? find("mine").setAttribute("aria-current", "page") : find("mine").removeAttribute("aria-current");
+    find("back").hidden = !hash || hash === "home"; find("back").ariaLabel = t("back");
+    find("word").placeholder = find("word").ariaLabel = t("ask"); find("shut").textContent = t("close");
+    badgeMine();
     find("lang").ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
     if (film) keep();
     film = null;
     find("page").innerHTML = pageFor(hash);
     const v = filmOf(hash); if (v) openFilm(...v);
+    const c = find("count") && soonOf(hash.slice(2));
+    clearInterval(clockwork); if (c) clockwork = setInterval(() => { find("count").innerHTML = countdown(c); }, 6e4);
     const tabs = document.querySelector(".tabs"); if (tabs) { glide(tabs); sizes.observe(tabs); }
     if (find("q")) { find("q").placeholder = find("q").ariaLabel = t("search"); find("q").value = F.q; }
     if (find("list")) drawList(true);
   };
+
+  /* ٧.١ گەڕان لە هەموو سایتەکەدا: یاری، داهاتوو، زنجیرە، کۆمپانیا، یوتوبەر و هەواڵ */
+  let index;
+  const buildIndex = () => {
+    const people = {};
+    Object.entries(WATCH).forEach(([id, list]) => list.forEach(([x, lang]) => { if (lang !== "no") (people[x] ||= { lang, ids: new Set() }).ids.add(id); }));
+    const all = (names, extra = "") => plain(`${names.filter(Boolean).join(" ")} ${extra}`);
+    return [
+      ...GAMES.map(g => ({ kind: "games", text: all([g.name], `${AKA[g.id]} ${g.chain ? g.chain.name : ""}`), first: plain(g.name), title: () => name(g), sub: () => `${name(g.c)}${comma()}${num(g.date.slice(0, 4))}`, img: g.id, to: `#g-${g.id}`, rank: (g.rating || 50) + Math.log10(live(g) + 1) * 8 })),
+      ...coming().map(x => ({ kind: "soonShort", text: all([x.name, x.by]), first: plain(x.name), title: () => name(x), sub: () => when(x), img: x.id, to: `#u-${x.id}`, rank: 90 })),
+      ...SERIES.map(s => ({ kind: "chains", text: all([s.name], s.games.map(id => AKA[id]).join(" ")), first: plain(s.name), title: () => name(s), sub: () => countParts(s.games.length + s.rest.length), img: poster(s).id, to: `#s-${s.id}`, rank: 85 })),
+      ...COMPANIES.map(c => ({ kind: "companies", text: all([c.name, FIRMS[c.id].full, FIRMS[c.id].studios]), first: plain(c.name), title: () => name(c), sub: () => `${num(gamesOf(c).length)} ${t("found")}`, img: c.games[0].id, to: `#c-${c.id}`, rank: 95 })),
+      ...Object.entries(people).map(([x, p]) => ({ kind: "person", text: all(WHO[x] || [x], x), first: plain((WHO[x] || [x])[0]), title: () => `${who(x)}${tag(p.lang)}`, sub: () => `${num(p.ids.size)} ${t("found")}`, img: [...p.ids][0], q: WHO[x] ? WHO[x][3] : x, rank: 60 + p.ids.size })),
+      ...NEWS.map(a => ({ kind: "articles", text: all(a.title), first: "", title: () => say(a.title), sub: () => a.date ? ago(a.date) : t(a.kind), img: a.img, to: `#a-${a.id}`, rank: 40 })),
+    ];
+  };
+  // جیاوازیی دوو وشە: چەند پیت دەبێت بگۆڕدرێت. بۆ ئەوەی هەڵەی نووسین ڕێگر نەبێت
+  const gap = (a, b) => {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) row = row.reduce((out, _, j) => { out.push(j ? Math.min(out[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i); return out; }, []);
+    return row[b.length];
+  };
+  const seekAll = q => {
+    index ||= buildIndex();
+    const words = plain(q).split(/\s+/).filter(Boolean), whole = words.join(" ");
+    const score = x => x.rank + (x.first === whole ? 400 : x.first.startsWith(whole) ? 200 : ` ${x.text}`.includes(` ${whole}`) ? 100 : 0);
+    let hits = index.filter(x => words.every(w => x.text.includes(w))), near = false;
+    if (!hits.length && words.some(w => w.length > 3)) {
+      near = true;
+      hits = index.filter(x => { const list = x.text.split(/\s+/); return words.every(w => list.some(y => y.includes(w) || w.length > 3 && Math.abs(y.length - w.length) < 3 && gap(w, y) <= (w.length > 6 ? 2 : 1))); });
+    }
+    return [hits.sort((a, b) => score(b) - score(a)), near];
+  };
+  const hit = x => `<a class="hit" ${x.to ? `href="${x.to}"` : `href="#games" data-q="${x.q}"`}>${pic(x.img)}<span><b>${x.title()}</b><small>${x.sub()}</small></span></a>`;
+  const drawHits = () => {
+    const q = find("word").value.trim(), box = find("hits");
+    if (!q) {
+      const old = store("asked") || [];
+      return box.innerHTML = `${old.length ? `<h2>${t("recent")}</h2><div class="chips">${old.map(x => `<button data-word="${x.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"><bdi>${x.replace(/</g, "&lt;")}</bdi></button>`).join("")}</div>` : ""}
+        <h2>${t("popular")}</h2>${ranked("live").slice(0, 6).map(g => hit({ to: `#g-${g.id}`, img: g.id, title: () => name(g), sub: () => SORTS.live.show(g) })).join("")}`;
+    }
+    const [hits, near] = seekAll(q), kinds = [...new Set(hits.map(x => x.kind))], most = { games: 6 };
+    box.innerHTML = hits.length ? `${near ? `<p class="note">${t("closest")}</p>` : ""}${kinds.map(k => { const list = hits.filter(x => x.kind === k); return `<h2>${t(k)}</h2>${list.slice(0, most[k] || 3).map(hit).join("")}${k === "games" && list.length > 6 ? `<a class="more" href="#games" data-q="${q.replace(/"/g, "&quot;")}">${t("allHits")} <bdi>${q.replace(/</g, "&lt;")}</bdi></a>` : ""}`; }).join("")}` : `<div class="empty"><p>${t("nothing").split(". ")[0]}.</p></div>`;
+    box.scrollTop = 0;
+  };
+  const askOpen = () => { find("word").value = ""; drawHits(); find("search").showModal(); find("word").focus(); document.documentElement.classList.add("still"); };
+  find("search").addEventListener("close", () => document.documentElement.classList.remove("still"));
+  find("word").addEventListener("input", drawHits);
+  find("search").addEventListener("keydown", e => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], list = [...find("hits").querySelectorAll("a, button")], at = list.indexOf(document.activeElement);
+    if (step) { e.preventDefault(); (list[at + step] || (step < 0 ? find("word") : list[0]))?.focus(); }
+    if (e.key === "Enter" && e.target === find("word") && find("word").value.trim()) { e.preventDefault(); list[0]?.click(); }
+  });
+  find("search").addEventListener("click", e => {
+    if (e.target === find("search") || e.target.id === "shut") return find("search").close();
+    const old = e.target.closest("[data-word]"), a = e.target.closest("a");
+    if (old) { find("word").value = old.dataset.word; drawHits(); find("word").focus(); }
+    if (!a) return;
+    const q = find("word").value.trim();
+    if (q) store("asked", [q, ...(store("asked") || []).filter(x => x !== q)].slice(0, 6));
+    if (a.dataset.q) { Object.assign(F, { q: a.dataset.q, genre: "", mode: "", studio: "", sort: "live", free: false }); if (location.hash === "#games") show(); }
+    find("search").close();
+  });
+  addEventListener("keydown", e => { if ((e.key === "/" || e.key === "k" && (e.ctrlKey || e.metaKey)) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); askOpen(); } });
 
   /* ٨. ئایکۆنەکانی مێنیو */
   const ICONS = {
@@ -562,6 +744,8 @@
   /* ٩. دەستپێکردن و گوێگرتن لە بەکارهێنەر */
   const page = find("page");
   find("tongue").innerHTML = pop("lang", LANGS.map((l, i) => [i, l[1]]), L);
+  // لە مۆبایل تەنها گۆی زەوی دیارە، بۆ ئەوەی جێگە بۆ گەڕان و لیستی من هەبێت
+  find("lang").insertAdjacentHTML("beforeend", `<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>`);
 
   // لیستەکان: کردنەوە و داخستن
   const shut = except => document.querySelectorAll(".open[aria-expanded=true]").forEach(b => b !== except && b.setAttribute("aria-expanded", false));
@@ -613,6 +797,7 @@
     const open = b && b.matches(".open") && b.getAttribute("aria-expanded") === "false";
     shut(open && b);
     if (open) unfold(b);
+    if (b && (b.id === "ask" || "ask" in b.dataset)) askOpen();
     if (b && b.dataset.pick) {
       const button = b.parentElement.previousElementSibling;
       b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -651,7 +836,6 @@
     if (e.target.id === "q") { F.q = e.target.value; if (find("list")) drawList(); }
   });
   page.addEventListener("change", e => { if (e.target.id === "free") filter("free", e.target.checked); });
-  page.addEventListener("submit", e => { e.preventDefault(); go("games"); });
   page.addEventListener("load", e => {                                      // لێدەرەکە کرایەوە: داوای لێ دەکەین هەواڵمان بداتێ
     if (e.target.id !== "tv") return;
     const tv = e.target, my = film;
@@ -666,6 +850,17 @@
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.show) { play = false; b.parentElement.classList.remove("auto"); project(+b.dataset.show); }
     if (b.dataset.fold) reveal(b);
+    if (b.dataset.mark) {
+      const { mark: k, id } = b.dataset, on = !MINE[k].includes(id);
+      MINE[k] = on ? [...MINE[k], id] : MINE[k].filter(x => x !== id);
+      const other = { want: "played", played: "want" }[k];                 // یان دەتەوێت یاری بکەیت، یان یاریت پێ کردووە
+      if (on && other) MINE[other] = MINE[other].filter(x => x !== id);
+      store("mine", MINE);
+      b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", MINE[x.dataset.mark].includes(id)));
+      if (on && !calm.matches) b.querySelector("svg").animate({ scale: [1, 1.45, 1] }, { duration: 420, easing: "cubic-bezier(.3, 1.5, .5, 1)" });
+      badgeMine();
+    }
+    if (b.dataset.trailer) b.outerHTML = `<div class="film-box"><iframe src="${YT}/embed/${b.dataset.trailer}?autoplay=1&playsinline=1&rel=0" title="${t("trailer")}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
     if (b.dataset.part && film.i !== +b.dataset.part) put(+b.dataset.part, true);
     if (b.dataset.go) put(film.i + +b.dataset.go, true);
     if (b.id === "big") bigger(true);
@@ -681,7 +876,13 @@
     if (b.dataset.duel) { const id = b.dataset.duel; duel[0] = id; if (duel[1] === id) duel[1] = id === "gta-5" ? "rdr-2" : "gta-5"; go("compare"); }
   });
 
+  // دوگمەی گەڕانەوە: هەنگاوێک دەگەڕێتەوە. ئەگەر یەکەم پەڕە بوو کە کردتەوە، دەچێتە پەڕەی سەرەکی
+  let depth = 0;                                                           // چەند هەنگاو بەناو سایتەکەدا ڕۆیشتوویت
+  try { depth = history.state?.depth || 0; } catch {}
+  find("back").addEventListener("click", () => depth > 0 ? history.back() : go("home"));
+
   addEventListener("hashchange", e => {
+    try { link ? history.replaceState({ depth: ++depth }, "") : depth = history.state?.depth || 0; } catch {}
     const old = new URL(e.oldURL).hash, way = link, y = way ? 0 : spots[location.hash] || 0;
     if (way) { shown = STEP; opened.forEach(k => k.startsWith(spot("")) && opened.delete(k)); }   // لە لینکەوە هاتووی: هەموو بەشەکان داخراون
     link = null;

@@ -1,5 +1,5 @@
 """Fetches numbers from Steam.
-python3 tools/update.py       player counts    -> live.js  (GitHub runs this every hour)
+python3 tools/update.py       player counts and prices -> live.js  (GitHub runs this every hour)
 python3 tools/update.py --pc  PC requirements  -> pc.js    (run by hand after adding a game)
 """
 import json, os, re, sys, time, html, urllib.request, datetime
@@ -20,6 +20,17 @@ def get(url):
 
 def players(app):
     return get(f'https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app}')['response'].get('player_count', 0)
+
+def prices():
+    """{game: [price now, normal price, discount %]} in US cents, as Steam sells it in Iraq. Free games and games Steam does not sell are left out."""
+    apps = sorted({a for _, ids, req in games for a in [req, *ids]}); found = {}
+    for i in range(0, len(apps), 60):
+        d = get('https://store.steampowered.com/api/appdetails?filters=price_overview&cc=iq&appids=' + ','.join(map(str, apps[i:i + 60])))
+        for a, x in d.items():
+            p = x.get('data') and x['data'].get('price_overview') if x.get('success') else None
+            if p and p['currency'] == 'USD': found[int(a)] = [p['final'], p['initial'], p['discount_percent']]
+        time.sleep(1)
+    return {g: found[a] for g, ids, req in games for a in [next((a for a in [req, *ids] if a in found), None)] if a}
 
 def clean(s):
     s = re.sub(r'[™®©"]|\(R\)|\bTM\b|\(REBAR ON\)', ' ', s); s = re.sub(r'\b[Cc]ore\s*(?=i\d)', 'Core ', s)
@@ -65,7 +76,8 @@ if '--pc' in sys.argv:
     print(len(pc), 'games, without requirements:', *without)
     save('pc.js', f'/* پرۆسێسەر، کارتی گرافیک، RAM، بۆشایی */\nconst PC = {dump(pc)};\n')
 else:
-    # live.js: at = when we asked, now = players, old = games Steam did not answer for and the time their number is from
+    # live.js: at = when we asked, now = players, old = games Steam did not answer for and the time their number is from,
+    # price = [now, normal, discount %] in US cents, sold = when we asked for the prices
     try: last = json.loads(re.search(r'const LIVE = (.*);', open(os.path.join(root, 'live.js'), encoding='utf8').read(), re.S)[1])
     except (OSError, TypeError, ValueError): last = {'at': '', 'now': {}, 'old': {}}
     at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
@@ -74,5 +86,9 @@ else:
         if n: now[k] = n
         elif k in last['now']: now[k] = last['now'][k]; old[k] = last['old'].get(k, last['at'])
     if len(old) > len(games) / 2: sys.exit('Steam is not answering, live.js not changed')
-    save('live.js', f'const LIVE = {{\n"at": "{at}",\n"now": {dump(now)},\n"old": {json.dumps(old)}\n}};\n')
-    print(at, len(now), 'games,', len(old), 'kept from earlier')
+    try:
+        price, sold = prices(), at
+        if len(price) < len(last.get('price', {})) * .7: raise ValueError(f'only {len(price)} prices')
+    except Exception as e: print('prices kept from earlier:', e); price, sold = last.get('price', {}), last.get('sold', '')
+    save('live.js', f'const LIVE = {{\n"at": "{at}",\n"now": {dump(now)},\n"old": {json.dumps(old)},\n"sold": "{sold}",\n"price": {dump(price)}\n}};\n')
+    print(at, len(now), 'games,', len(old), 'kept from earlier,', len(price), 'prices,', sum(p[2] > 0 for p in price.values()), 'on sale')

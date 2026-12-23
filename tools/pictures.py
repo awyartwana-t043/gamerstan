@@ -12,9 +12,9 @@ Steam games: screenshots and cover from Steam. Other games: the pictures Metacri
 of the official trailers on YouTube (see TRAILER and FILM).
 The pictures belong to the companies that made the games.
 """
-import html, io, json, os, re, sys, urllib.parse, urllib.request
+import hashlib, html, io, json, os, re, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image
+from PIL import Image, ImageFilter
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 data = open(os.path.join(root, 'data.js'), encoding='utf8').read()
@@ -61,7 +61,7 @@ PICK = {
     'dq-11': [0, 1, 4, 6], 'dq-3': [0, 1, 2, 3],
 }
 # Rocket League still has a page on Steam; the page of Black Ops 6 shows a newer Call of Duty, so it is left out
-APP = {'rocket-league': '252950', 'cod-bo6': ''}
+APP = {'rocket-league': '252950', 'cod-bo6': '', 'uncharted-ll': ''}
 
 # Steam has no good cover for these, so a part of the wide picture is used
 COVER = {'warzone': '@.8', 'prototype': '@.55'}
@@ -74,7 +74,8 @@ FILM = {'gta-6': {'cover': ('INjHGpMRjRA/oar2', (76, 447, 1005, 1473)), 'shots':
 
 # Games without a page on Steam: frames of their official trailers. video/0 is the picture of the video, /1 /2 /3 are frames.
 # First the wide picture ('' = the one on Metacritic) and the screenshots, then the cover: '' = Metacritic, frame@.5 = which part
-# of the frame, @.5 = which part of the wide picture, *.8 = only the upper 80%, to leave out the letters at the bottom
+# of the frame, @.5 = which part of the wide picture, *.8 = only the upper 80%, to leave out the letters at the bottom,
+# frame@ = the whole frame, wiki:name = a picture on Wikipedia. frame#left,top,right,bottom keeps only that part (0 to 1)
 TRAILER = {
     'mario-kart-world': (['', '3pE23YTYEZM/1', 'TIfRRKwvuyY/1', 'mq4uCJDwO9U/1'], ''),
     'smash': (['FCe2Il3OOZU/1', 'FCe2Il3OOZU/3', 'hkTzHcHTcME/3', 'WLu7e8RZoYc/1'], ''),
@@ -116,6 +117,31 @@ TRAILER = {
     'valorant': (['', 'AnGdzz-XWcE/1', 'AnGdzz-XWcE/2', 'Uzmv6sNKZhs/3'], ''),
     'wow': (['vlVSJ0AvZe0/0', 'vlVSJ0AvZe0/3', 'jSJr3dXZfcg/2', 'BCr7y4SLhck/2'], ''),
     'cod-bo6': (['', 'h0uxvKUjsj4/3', 'h0uxvKUjsj4/2', 'V08UPqchVgQ/3'], ''),
+    'gow-1': (['Pa5gKl3PRlw/1', 'EvSTLpkRbs0/2', 'NnM--OgnrzE/2', 'mwz77d6pHJM/1'], ''),
+    'gow-2': (['b2nTYSyAuJc/3', 'K9lLGeYuzXE/2', 'K9lLGeYuzXE/1', 'b2nTYSyAuJc/2'], ''),
+    'gow-chains': (['1o-tsWL6IAc/0', '1o-tsWL6IAc/1', 'dLbBtbHlFmA/1', 'dLbBtbHlFmA/3'], ''),
+    'gow-ghost': (['pq7DQlRF6t4/1', 'tayVD3Jdaf8/3', 'pq7DQlRF6t4/0', 'baE08oulUu8/3'], ''),
+    'gow-ascension': (['VJMK8oFY1rA/1', 'zzDt32tu5Eg/3', 'VJMK8oFY1rA/2', 'zzDt32tu5Eg/2'], ''),
+    'gow-sons': (['', 'eFhOo6NTt70/2', '5oqO5WuxoVE/1', 'eFhOo6NTt70/1'], ''),
+    'kinetica': (['FtSJG2ctjrs/3#.11,.02,.8,.98', 'FtSJG2ctjrs/1#.11,.02,.8,.98', 'rqlimrXUaPI/2', 'rqlimrXUaPI/3'], ''),
+    'crash-1': (['d_jV9YULHOc/3', 'hqD6wa4U4lU/1', 'hqD6wa4U4lU/2', 'xK-h4M4Aetg/3'], ''),
+    'crash-2': (['is2wj9OIjPI/3', 'is2wj9OIjPI/1', 'is2wj9OIjPI/2', 'bmnq7yedAzI/1'], ''),
+    'crash-3': (['eZfCXhSUtEg/3', 'uGMtZ8GvqR8/1', 'uGMtZ8GvqR8/3', 'eZfCXhSUtEg/1'], ''),
+    'ctr': (['QQDWEIiKN6E/2', 'e2OpOUtdwPo/0', 'e2OpOUtdwPo/3', 'ck05XRKMsLU/1'], ''),
+    'jak-1': (['J9uK74r7C04/2', 'J9uK74r7C04/1', 'J9uK74r7C04/3', '7hxzdniiOg0/1'], ''),
+    'jak-2': (['3V2GneLSY14/1', '3V2GneLSY14/3', '3V2GneLSY14/2'], ''),
+    'jak-3': (['9033YIaPEmY/3', 'odSTElbAk18/1', 'odSTElbAk18/3', '9033YIaPEmY/1'], ''),
+    'jak-x': (['ahzDSpZnsz4/1', '7bw8FNxdpTQ/1', 'ahzDSpZnsz4/2', '7bw8FNxdpTQ/2'], ''),
+    'uncharted-1': (['-mH2SVyBMAQ/2', 'tbUBKcfPK_s/1', 'D6lbQkScKmo/2', 'tbUBKcfPK_s/2'], ''),
+    'uncharted-2': (['Sy7egE6CcVs/3', 'tlkkceDkT88/3', 'Sy7egE6CcVs/1', 'tlkkceDkT88/2'], ''),
+    'uncharted-3': (['vOatbnN-7Ow/3', '2Lse_EyMB-4/1', '8yYQT3KHhMU/3', '8yYQT3KHhMU/0'], ''),
+    'uncharted-ll': (['i8qzBkHjk_0/3', 'riqskc3quVg/1', 'riqskc3quVg/3', '-PhhiKPHTWM/3'], ''),
+    'tlou-2013': (['mJt-mlLk10k/3', 'OmTnhXu9dqc/3', 'AaOWRvmtEFQ/1', 'AaOWRvmtEFQ/3'], ''),
+    'ski-crazed': (['v0aYkEvWErE/0', 'v0aYkEvWErE/1', 'sEp5G811emo/2', 'v0aYkEvWErE/3'], 'v0aYkEvWErE/1@.2'),
+    'dream-zone': (['0VGl5Y7Clwk/1', '0VGl5Y7Clwk/2', '0VGl5Y7Clwk/3'], 'xCX5pMzyX8A/0@'),
+    'keef': (['pinzMVl4Tx0/2', 'pinzMVl4Tx0/1', '-wl-XqoNys8/2', 'pinzMVl4Tx0/3'], '-wl-XqoNys8/0@'),
+    'rings-of-power': (['m_iz2uxxoxY/1', 'm_iz2uxxoxY/0', 'm_iz2uxxoxY/3', '8fjTHAd2wYs/2'], 'wiki:Rings of Power.jpg'),
+    'way-of-the-warrior': (['JPsnkWqIfaU/0', 'JPsnkWqIfaU/1', '7q_xRzWTI4E/2', 'JPsnkWqIfaU/2'], 'wiki:Way of the Warrior cover.png'),
 }
 
 games = {}
@@ -139,7 +165,18 @@ def trim(im):
     if True not in rows: return im
     top, end = rows.index(True), rows[::-1].index(True)
     bars = min(top, end) > im.height * .02 and abs(top - end) < im.height * .03
-    return im.crop((0, top + 2, im.width, im.height - end - 2)) if bars else im
+    im = im.crop((0, top + 2, im.width, im.height - end - 2)) if bars else im
+    small = im.convert('L').resize((im.width, 64)); cols = [sum(small.crop((x, 0, x + 1, 64)).histogram()[27:]) > 5 for x in range(im.width)]      # old 4:3 games have bars at the sides
+    if True not in cols: return im
+    left, right = cols.index(True), cols[::-1].index(True)
+    return im.crop((left + 2, 0, im.width - right - 2, im.height)) if min(left, right) > im.width * .03 and abs(left - right) < im.width * .05 else im
+
+def whole(im):
+    """A cover that is nearly square (old CD boxes, PS3): all of it, on its own colours."""
+    if im.width / im.height < .78: return im
+    w = max(480, im.width); h = w * 3 // 2; back = im.resize((h * im.width // im.height, h)); x = (back.width - w) // 2
+    back = back.crop((x, 0, x + w, h)).filter(ImageFilter.GaussianBlur(w // 14)).point(lambda v: v * 6 // 10)
+    im = im.resize((w, im.height * w // im.width), Image.LANCZOS); back.paste(im, (0, (h - im.height) // 2)); return back
 
 def crop(im, w, h, at=.5):
     """Cuts the picture to w:h, a little above the middle so faces stay in, and never makes it bigger."""
@@ -180,10 +217,21 @@ def part(im, spec):
     return crop(im.crop((0, 0, im.width, round(im.height * float(upper or 1)))), 480, 720, float(at))
 
 def trailer(gid):
-    frame = lambda f: trim(picture(f"https://i.ytimg.com/vi/{f.split('/')[0]}/maxres{f.split('/')[1].split('@')[0].replace('0', 'default')}.jpg"))
+    def frame(f):
+        f, _, box = f.split('@')[0].partition('#'); video, n = f.split('/')
+        for size in ('maxres', 'sd', 'hq'):
+            try: im = picture(f"https://i.ytimg.com/vi/{video}/{size}{'default' if n == '0' else n}.jpg"); break
+            except Exception as e: last = e
+        else: raise last
+        if box: l, t, r, b = map(float, box.split(',')); im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
+        return trim(im)
+    def wiki(name):
+        name = name.replace(' ', '_'); md5 = hashlib.md5(name.encode()).hexdigest()
+        return picture(f'https://upload.wikimedia.org/wikipedia/en/{md5[0]}/{md5[:2]}/{name}')
     (wide, *shots), cover = TRAILER[gid]; art = metacritic(games[gid][1], PICK.get(gid)) if not (wide and cover) else (0, 0)
     wide = trim(frame(wide) if wide else art[0])
-    return wide, part(frame(cover) if cover[0] != '@' else wide, cover) if cover else art[1], [frame(f) for f in shots]
+    cover = whole(art[1]) if not cover else wiki(cover[5:]) if cover[:5] == 'wiki:' else whole(frame(cover)) if cover[-1] == '@' else part(frame(cover) if cover[0] != '@' else wide, cover)
+    return wide, cover, [frame(f) for f in shots]
 
 def one(gid):
     app, slug = games[gid]

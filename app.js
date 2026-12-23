@@ -28,21 +28,24 @@
   };
 
   /* ٢. یارییەکان لە یەک لیستدا، لەگەڵ کۆمپانیاکەیان */
-  const GAMES = COMPANIES.flatMap(c => c.games.map(g => ({ ...g, c })));
+  const GAMES = COMPANIES.flatMap(c => c.games.map(g => ({ ...g, c, chain: SERIES.find(s => s.games.includes(g.id)) })));
   const gameOf = id => GAMES.find(g => g.id === id);
   const isKurdish = w => w[1] === "ku" && !w[4];
   const kurdish = GAMES.filter(g => (WATCH[g.id] || []).some(isKurdish));   // ئەوانەی چیرۆکی تەواویان بە کوردی هەیە
   const live = g => LIVE.now[g.id] || 0;
+  const gamesOf = c => GAMES.filter(g => g.c === c || (c.also || []).includes(g.c.id));   // also: ستۆدیۆکانی خۆی کە پەڕەی جیایان هەیە
   const wins = g => g.awards.reduce((n, a) => n + (a[0] === TGA ? a[2].length : 0), 0);
   const copies = g => g.sales && g.sales[1] !== "users" ? g.sales[0] : 0;
-  const amount = s => `${{ about: t("approx") + " ", guess: t("approx") + " ", over: t("over") + " " }[s[4]] || ""}${num(s[0])} ${t("million")}`;
+  const units = n => n < 1 ? big(Math.round(n * 1e6)) : `${num(n)} ${t("million")}`;
+  const amount = s => `${{ about: t("approx") + " ", guess: t("approx") + " ", over: t("over") + " " }[s[4]] || ""}${units(s[0])}`;
+  const who = x => say(WHO[x] || [x, x, x, x]);                            // ناوی یوتوبەر
 
   // هەر پێوەرێک: چۆن بەهاکەی دەخوێنینەوە و چۆن پیشانی دەدەین
   const SORTS = {
     live:   { text: "byLive",   get: live,            show: g => live(g) ? `${big(live(g))} <small>${t("online")}</small>` : t("unknown") },
     new:    { text: "byNew",    get: g => Date.parse(g.date), show: g => date(g.date.slice(0, 7)) },
-    rating: { text: "byRating", get: g => g.rating,   show: g => num(`${g.rating}/100`) },
-    sales:  { text: "bySales",  get: copies,          show: g => copies(g) ? `${num(copies(g))} ${t("million")}${g.sales[4] === "guess" ? ` <small>${t("estimate")}</small>` : ""}` : t(g.free ? "free" : "unknown") },
+    rating: { text: "byRating", get: g => g.rating || 0, show: g => g.rating ? num(`${g.rating}/100`) : t("unknown") },
+    sales:  { text: "bySales",  get: copies,          show: g => copies(g) ? `${units(copies(g))}${g.sales[4] === "guess" ? ` <small>${t("estimate")}</small>` : ""}` : t(g.free ? "free" : "unknown") },
     awards: { text: "byAwards", get: wins,            show: g => `${num(wins(g))} ${t("trophies")}` },
   };
   const sorted = (list, by) => [...list].sort((a, b) => SORTS[by].get(b) - SORTS[by].get(a));
@@ -73,10 +76,22 @@
       <strong>${SORTS[by].show(g)}</strong></a></li>`).join("")}</ol>`;
   };
   // هەموو یارییەکانی Call of Duty یەک ژمارەیان هەیە، بۆیە تەنها جارێک دەردەکەون
-  const ranked = by => sorted(GAMES.filter(g => SORTS[by].get(g) > 0 && !(by === "live" && g.hub === 2)), by);
+  const ranked = by => sorted(GAMES.filter(g => SORTS[by].get(g) > 0 && !(by === "live" && (g.hub === 2 || g.pair === 2))), by);
+
+  // لۆگۆی کۆمپانیا، لە logos.js
+  const badge = c => LOGOS[c.id] ? `<svg class="badge" viewBox="${LOGOS[c.id][0]}" aria-hidden="true">${LOGOS[c.id][1]}</svg>` : "";
 
   const studios = n => `<div class="studios">${COMPANIES.slice(0, n).map(c => `
-    <a href="#c-${c.id}">${pic(c.games[0].id)}<b>${name(c)}</b><small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small><small>${num(c.games.length)} ${t("found")}</small></a>`).join("")}</div>`;
+    <a href="#c-${c.id}">${pic(c.games[0].id)}<span class="firm">${badge(c)}<b>${name(c)}</b></span><small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small><small>${num(gamesOf(c).length)} ${t("found")}</small></a>`).join("")}</div>`;
+
+  // زنجیرە یارییەکان: بەشەکانی هەر زنجیرەیەک بە ڕیزی دەرچوون. ئەوەی پەڕەی هەبێت g ـی هەیە، ئەوانی تر تەنها ناو و ساڵ
+  const partsOf = s => [...s.games.map(gameOf).map(g => ({ g, year: +g.date.slice(0, 4), at: +g.date.slice(0, 4) + (g.date.slice(5, 7) || 6) / 13 })),
+    ...s.rest.map(([name, year]) => ({ name, year, at: year + .5 }))].sort((a, b) => a.at - b.at);
+  const span = list => { const a = list[0].year, b = list.at(-1).year; return num(a === b ? a : `${a}–${b}`); };
+  // وێنەی زنجیرەکە: نوێترین بەش کە نمرەی باش بێت
+  const poster = s => { const list = sorted(s.games.map(gameOf), "new").filter(g => !SMALL.includes(g.id)); return list.find(g => g.rating >= 80) || list[0] || gameOf(s.games[0]); };
+  const chainCard = s => { const all = partsOf(s); return `<a href="#s-${s.id}">${pic(poster(s).id)}<b>${name(s)}</b><small>${num(all.length)} ${t(all.length > 10 ? "parts" : "partsFew")}${comma()}${span(all)}</small></a>`; };
+  const chainCards = list => `<div class="studios">${list.map(chainCard).join("")}</div>`;
 
   const posts = () => `<div class="posts">${ARTICLES.map(a => `
     <a href="#a-${a.id}">${pic(a.img)}<small>${t(a.kind)}</small><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
@@ -112,11 +127,12 @@
   const RANKS = ["live", "rating", "awards", "sales"];
   const rankText = () => `${rank === "live" ? `${t("steam")}${comma()}${liveTime()}. ` : rank === "awards" ? `${t("tgaWins")}. ` : rank === "rating" ? `${t("critics")}. ` : ""}${rank === "rating" ? "" : t("rankNote")}`;
 
-  const ranks = n => `${table(ranked(rank).slice(0, n), rank)}<p class="note">${rankText()}</p>`;
+  // few: چەند دانە سەرەتا دیارن، ئەوانی تر بە "زیاتر ببینە"
+  const ranks = (n, few = n) => `${fold("best", table(ranked(rank).slice(0, n), rank), n, few)}<p class="note">${rankText()}</p>`;
 
   // پەڕەی سەرەکی: پەنجە لە سەردێڕەکە بدە و جۆری ڕیزبەندییەکە بگۆڕە
   const best = () => `<div class="head"><h2 class="pop">${pop("best", RANKS.map(k => [k, t(k === "live" ? "top" : SORTS[k].text)]), rank)}</h2><a href="#rankings">${t("seeAll")}</a></div>
-    <div id="ranked">${ranks(5)}</div>`;
+    <div id="ranked">${ranks(6, 3)}</div>`;
 
   const home = () => `
     <section class="hero first"><a class="screen" href="#g-${SHOW[now]}">${scene(gameOf(SHOW[now]))}</a>
@@ -124,7 +140,8 @@
     <section class="find"><h1>${t("tagline")}</h1><form id="find">${searchBox}<button class="button">${t("searchGo")}</button></form></section>
     <section>${best()}</section>
     <section><div class="head"><h2>${t("watchKurd")}</h2><a href="#games" data-see="kurd">${t("seeAll")}</a></div>
-      <div class="covers">${sorted(kurdish, "new").slice(0, 6).map(g => card(g, WATCH[g.id].filter(isKurdish).map(w => say(WHO[w[0]])).join(comma()))).join("")}</div></section>
+      <div class="covers">${sorted(kurdish, "new").slice(0, 6).map(g => card(g, WATCH[g.id].filter(isKurdish).map(w => who(w[0])).join(comma()))).join("")}</div></section>
+    <section>${head("chainsAll", "chains")}<p class="lead">${t("chainsText")}</p>${chainCards(SERIES.slice(0, 6))}</section>
     <section>${head("fresh", "games")}${cards(sorted(GAMES, "new").slice(0, 6), "new")}</section>
     <section>${head("companies", "companies")}${studios(6)}</section>
     <section>${head("latest", "articles")}${posts()}</section>`;
@@ -150,7 +167,7 @@
     const words = plain(F.q).split(/\s+/).filter(Boolean);
     const list = sorted(GAMES.filter(g => {
       const text = plain(`${g.name} ${g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")}`);
-      return words.every(w => text.includes(w)) && (!F.genre || g.genre === F.genre) && (!F.mode || (F.mode === "kurd" ? kurdish.includes(g) : MODE[g.id] !== (F.mode === "story" ? "multi" : "story"))) && (!F.studio || g.c.id === F.studio) && (!F.free || g.free);
+      return words.every(w => text.includes(w)) && (!F.genre || g.genre === F.genre) && (!F.mode || (F.mode === "kurd" ? kurdish.includes(g) : MODE[g.id] !== (F.mode === "story" ? "multi" : "story"))) && (!F.studio || gamesOf(COMPANIES.find(c => c.id === F.studio)).includes(g)) && (!F.free || g.free);
     }), F.sort);
     swap(find("list"), list.length
       ? `<p class="note">${num(list.length)} ${t("found")}</p>${cards(list.slice(0, shown), F.sort)}${list.length > shown ? `<button class="more" id="next"><span>${t("seeMore")}</span>${arrow}</button>` : ""}`
@@ -158,6 +175,28 @@
   };
 
   const companies = () => `<section><h1>${t("companies")}</h1>${studios()}</section>`;
+
+  // زنجیرە یاری: هەموو زنجیرەکان، لەگەڵ گەڕان
+  const chainList = q => {
+    const words = plain(q).split(/\s+/).filter(Boolean);
+    const list = SERIES.filter(s => { const text = plain(`${s.name} ${s.games.map(id => `${gameOf(id).name} ${AKA[id]}`).join(" ")} ${s.rest.map(x => x[0]).join(" ")}`); return words.every(w => text.includes(w)); });
+    return list.length ? words.length ? chainCards(list) : fold("chains", chainCards(list), list.length, 12) : `<div class="empty"><p>${t("noChain")}</p></div>`;
+  };
+  const chains = () => `<section><h1>${t("chainsAll")}</h1><p class="lead">${t("chainsText")}</p>
+    <input id="sq" type="search" autocomplete="off" placeholder="${t("seekChain")}" aria-label="${t("seekChain")}">
+    <p class="note">${num(SERIES.length)} ${t("chainsCount")}</p><div id="chainlist" aria-live="polite">${chainList("")}</div></section>`;
+
+  const chain = s => {
+    const all = partsOf(s), main = poster(s);
+    const row = ({ g, name: title, year }) => g
+      ? `<li><a href="#g-${g.id}">${num(year)}${pic(g.id)}<span><b>${name(g)}</b><small>${[name(g.c), g.rating && num(`${g.rating}/100`)].filter(Boolean).join(comma())}</small></span></a></li>`
+      : `<li><div>${num(year)}<i></i><span><b><bdi>${title}</bdi></b></span></div></li>`;
+    return `${hero(main.id, name(s), `${num(all.length)} ${t(all.length > 10 ? "parts" : "partsFew")}${comma()}${span(all)}`)}<section class="game">
+      ${crumbs([["chains", t("chainsAll")]])}<p class="lead">${say(s.about)}</p>
+      <h2>${t("inOrder")}</h2>${fold("parts", `<ol class="line">${all.map(row).join("")}</ol>`, all.length, 12)}
+      <p class="note">${t("chainNote")}</p>
+    </section>`;
+  };
 
   // سەرچاوەکان: [ناو، لینک]
   const sources = list => `<h2>${t("sources")}</h2>${fold("sources", `<ul class="sources">${list.map(([text, url]) => `<li>${text}: <a href="${url}" target="_blank" rel="noopener"><bdi>${new URL(url).hostname.replace("www.", "")}</bdi></a></li>`).join("")}</ul>`, list.length, 4)}`;
@@ -178,24 +217,24 @@
     const facts = [["fullName", latin(f.full)], ["owner", say(f.owner)], ["kind", t(f.kind)], ["market", latin(f.market)], ["born", date(f.founded)], ["founders", latin(f.by)],
       ["boss", latin(f.boss)], ["hq", say(f.hq)], ["series", latin(f.series)], ["products", latin(f.products)], ["teams", latin(f.studios)], ["oldNames", latin(f.old)],
       ["website", `<a href="${f.site}" target="_blank" rel="noopener"><bdi>${new URL(f.site).hostname.replace("www.", "")}</bdi></a>`]].filter(x => x[1]);
-    const care = [m.who && `${t("alone")} ${t("group")} <bdi>${m.who}</bdi>`, m.guess && t("guess")];   // ئەمە هەمیشە دیارە، بۆ ئەوەی ژمارەکە بە هەڵە تێنەگەیت
-    const income = [m.note && say(m.note),
+    const care = !m ? [] : [m.who && `${t("alone")} ${t("group")} <bdi>${m.who}</bdi>`, m.guess && t("guess")];   // ئەمە هەمیشە دیارە، بۆ ئەوەی ژمارەکە بە هەڵە تێنەگەیت
+    const income = !m ? [] : [m.note && say(m.note),
       m.usd && `${t("approx")} ${cash(m.usd, "bn", "usd")}`,
       m.net && `${t(m.net < 0 ? "loss" : "profit")}: ${cash(m.net, m.of, m.in)}`, `${t("yearTo")} ${date(m.to)}`];
 
-    const own = sorted(GAMES.filter(g => g.c.id === c.id), "new");
+    const own = sorted(gamesOf(c), "new");
 
-    return `${hero(c.games[0].id, name(c), `${LANDS[c.land][L]}${comma()}${t("since")} ${num(f.founded.slice(0, 4))}`)}<section class="game">
+    return `${hero(c.games[0].id, `${badge(c)}${name(c)}`, `${LANDS[c.land][L]}${comma()}${t("since")} ${num(f.founded.slice(0, 4))}`)}<section class="game">
       ${crumbs([["companies", t("companies")]])}<p class="lead">${say(f.about)}</p>
       <h2>${t("numbers")}</h2>${fold("numbers", `<div class="figures">
-        ${box(t("revenue"), `${m.over ? `${t("over")} ` : m.guess ? `${t("approx")} ` : ""}${cash(m.n, m.of, m.in)}`, care.filter(Boolean).join("<br>"), income.filter(Boolean).join("<br>"))}
+        ${!m ? box(t("revenue"), "—", t("norevenue")) : box(t("revenue"), `${m.over ? `${t("over")} ` : m.guess ? `${t("approx")} ` : ""}${cash(m.n, m.of, m.in)}`, care.filter(Boolean).join("<br>"), income.filter(Boolean).join("<br>"))}
         ${n ? box(t("staff"), `${how ? `${t(word[how])} ` : ""}${big(n)}`, "", `${t("asof")} ${date(when)}`) : box(t("staff"), "—", t("nostaff"))}
         ${box(t("age"), `${num(age(f.founded))} ${t("years")}`, "", `${t("born")}: ${date(f.founded)}`)}
       </div>`)}
-      <h2>${t("itsGames")} <small>${num(own.length)}</small></h2>${fold("games", `<div class="covers">${own.map(g => card(g, `${num(g.date.slice(0, 4))}${comma()}${SORTS.rating.show(g)}`)).join("")}</div>`, own.length, 4)}
+      <h2>${t("itsGames")} <small>${num(own.length)}</small></h2>${fold("games", `<div class="covers">${own.map(g => card(g, `${num(g.date.slice(0, 4))}${g.rating ? `${comma()}${SORTS.rating.show(g)}` : ""}`)).join("")}</div>`, own.length, 4)}
       <h2>${t("facts")}</h2>${fold("facts", `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`, facts.length, 4)}
       <h2>${t("history")}</h2>${fold("history", `<ol class="history">${f.past.map(([y, ...text]) => `<li>${num(y)}<p>${say(text)}</p></li>`).join("")}</ol>`, f.past.length, 2)}
-      ${sources([[t("revenue"), m.src], ...(f.staff ? [[t("staff"), f.staff[2]]] : []), ...(f.ownerSrc ? [[t("owner"), f.ownerSrc]] : []),
+      ${sources([...(m ? [[t("revenue"), m.src]] : []), ...(f.staff ? [[t("staff"), f.staff[2]]] : []), ...(f.ownerSrc ? [[t("owner"), f.ownerSrc]] : []),
         ...(f.more || []).map(u => [t("news2"), u]), [t("general"), WIKI + f.wiki]])}
     </section>`;
   };
@@ -210,34 +249,37 @@
     const links = [
       ...(live(g) ? [[t("players"), `https://store.steampowered.com/app/${g.steam[0]}`]] : []),
       ...(s ? [[t(users ? "audience" : "sales"), s[3]]] : []),
-      [t("rating"), `https://www.metacritic.com/game/${g.mc}/`],
+      ...(g.rating ? [[t("rating"), `https://www.metacritic.com/game/${g.mc}/`]] : []),
       ...g.awards.map(a => [`<bdi>${a[0]} ${a[1]}</bdi>`, awardLink(a)]),
       [t("images"), pictures(g)],
       ...(pc ? [[t("needs"), `https://store.steampowered.com/app/${g.req || g.steam[0]}`]] : []),
     ];
-    const more = GAMES.filter(x => x.c.id === g.c.id && x.id !== g.id);
+    const kin = g.chain ? partsOf(g.chain).filter(x => x.g && x.g.id !== g.id).map(x => x.g) : [];   // بەشەکانی تری هەمان زنجیرە
+    const more = GAMES.filter(x => x.c.id === g.c.id && x.id !== g.id && !kin.includes(x));
     const prizes = g.awards.flatMap(a => a[2].map(p => `<li><b>${say(PRIZES[p])}</b><small><bdi>${a[0]}</bdi> ${num(a[1])}</small></li>`));
 
     const shots = Array.from({ length: SHOTS[g.id] }, (_, i) => `<img src="img/${g.id}-${i + 1}.webp" width="1100" height="619" alt="" loading="lazy">`);
 
     // ڤیدیۆی تەواوی یارییەکە، و ناودارەکانی. لینکەکان یەکسەر لە YouTube یان Twitch دەکرێنەوە
     const out = (url, inside) => `<li><a href="${url}" target="_blank" rel="noopener">${inside}</a></li>`;
-    const watch = (WATCH[g.id] || []).map(([who, lang, id, n, some]) => out(`https://www.youtube.com/watch?v=${id}`, `<span class="play">${pic(g.id)}</span><span><b>${say(WHO[who] || [who, who, who, who])}</b>
-      <small>${SPOKEN[lang][L]}${n ? `${comma()}${num(n)} ${t(n > 10 ? "parts" : "partsFew")}` : ""}${comma()}<bdi>YouTube</bdi></small>${some ? `<small>${t("someOf")}</small>` : ""}</span>`));
-    const stars = (STARS[g.id] || []).map(([who, job, id]) => out(/^http/.test(id) ? id : `https://www.youtube.com/@${id}`, `<b>${say(WHO[who] || [who, who, who, who])}</b><small>${JOBS[job][L]}${comma()}<bdi>${/twitch/.test(id) ? "Twitch" : "YouTube"}</bdi></small>`));
+    // زمانەکە لە تەنیشت ناوەکەیە
+    const tag = lang => lang === "no" ? "" : `<i class="tag">${SPOKEN[lang][L]}</i>`;
+    const watch = (WATCH[g.id] || []).map(([x, lang, id, n, some]) => out(`https://www.youtube.com/watch?v=${id}`, `<span class="play">${pic(g.id)}</span><span><b>${who(x)}${tag(lang)}</b>
+      <small>${lang === "no" ? `${SPOKEN.no[L]}${comma()}` : ""}${n ? `${num(n)} ${t(n > 10 ? "parts" : "partsFew")}${comma()}` : ""}<bdi>YouTube</bdi></small>${some ? `<small>${t("someOf")}</small>` : ""}</span>`));
+    const stars = (STARS[g.id] || []).map(([x, job, id, lang = "en"]) => out(/^http/.test(id) ? id : `https://www.youtube.com/@${id}`, `<b>${who(x)}${tag(lang)}</b><small>${JOBS[job][L]}${comma()}<bdi>${/twitch/.test(id) ? "Twitch" : "YouTube"}</bdi></small>`));
 
     return `${hero(g.id, name(g), MODES[MODE[g.id]][L])}<section class="game">
       ${crumbs([["companies", t("companies")], [`c-${g.c.id}`, name(g.c)]])}
       <div class="intro"><div><p class="lead">${say(INTRO[g.id])}</p><button class="button" data-duel="${g.id}">${t("vs")}</button></div>
-        <dl>${[["maker", `<a href="#c-${g.c.id}">${name(g.c)}</a>`], ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", t(g.free ? "free" : "paid")]]
+        <dl>${[["maker", `<a class="firm" href="#c-${g.c.id}">${badge(g.c)}${name(g.c)}</a>`], ...(g.chain ? [["chains", `<a href="#s-${g.chain.id}">${name(g.chain)}</a>`]] : []), ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", t(g.free ? "free" : "paid")]]
           .map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
 
       ${watch.length ? `<h2>${t("watch")}</h2><ul class="watch">${watch.join("")}</ul>` : ""}
 
       <h2>${t("numbers")}</h2><div class="figures">
-        ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime(g)}${g.hub ? `<br>${t("hub")}` : ""}`) : box(t("players"), "—", t(g.steam ? "steamless" : "nolive"))}
+        ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime(g)}${g.hub ? `<br>${t("hub")}` : g.pair ? `<br>${t("pair")}` : ""}`) : box(t("players"), "—", t(g.steam ? "steamless" : "nolive"))}
         ${s ? box(t(users ? "audience" : "sales"), amount(s), `${t(s[1])}${comma()}${t("asof")} ${date(s[2])}${s[4] === "guess" ? `<br>${t("salesGuess")}` : ""}`) : box(t("sales"), "—", t(g.free ? "freenote" : "nosales"))}
-        ${box(t("rating"), num(g.rating), `${t("critics")}<span class="bar"><span style="width:${g.rating}%"></span></span>`)}
+        ${!g.rating ? box(t("rating"), "—", t("nocritics")) : box(t("rating"), num(g.rating), `${t("critics")}<span class="bar"><span style="width:${g.rating}%"></span></span>`)}
       </div>
 
       ${stars.length ? `<h2>${t("stars")}</h2><ul class="stars">${stars.join("")}</ul>` : ""}
@@ -247,8 +289,9 @@
       <h2>${t("awards")}</h2>${prizes.length ? fold("awards", `<ul class="prizes">${prizes.join("")}</ul>`, prizes.length, 4) : `<p class="lead">${t(g.date < "2013-11" ? "noawards2" : "noawards")}</p>`}
 
       <h2>${t("needs")}</h2>${pc ? `<div class="needs"><div><h3></h3><p>${t("min")}</p>${pc.rec ? `<p>${t("rec")}</p>` : ""}</div>
-        ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(g.steam ? "noneeds" : /PC/.test(g.on) ? "notsteam" : "nopc")}</p>`}
+        ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(g.steam ? "noneeds" : /PC/.test(g.on) ? "notsteam" : /DOS/.test(g.on) ? "olddos" : "nopc")}</p>`}
 
+      ${kin.length ? `${head("sameChain", `s-${g.chain.id}`)}${fold("kin", cards(kin, "new"), kin.length, 4)}` : ""}
       ${more.length ? `<h2>${t("more")}</h2>${fold("games", cards(more, "rating"), more.length, 4)}` : ""}
       ${sources(links)}
     </section>`;
@@ -269,7 +312,7 @@
     const plainRow = (label, show) => row(label, () => 0, show);
     return `${row("players", live, g => live(g) && big(live(g)))}
       ${row("sales", copies, g => copies(g) ? amount(g.sales) : g.free ? t("free") : "")}
-      ${row("rating", g => g.rating, g => num(g.rating))}
+      ${row("rating", g => g.rating, g => g.rating && num(g.rating))}
       ${row("tgaWins", wins, g => num(wins(g)))}
       ${plainRow("maker", g => name(g.c))}${plainRow("released", g => date(g.date))}${plainRow("genre", g => GENRES[g.genre][L])}${plainRow("mode", g => MODES[MODE[g.id]][L])}
       ${plainRow("price", g => t(g.free ? "free" : "paid"))}${plainRow("platforms", g => `<bdi>${g.on}</bdi>`)}`;
@@ -299,6 +342,9 @@
   // نیشانە سوورەکە دەخلیسکێت بۆ لای ئەوەی هەڵبژێردراوە
   const glide = (box, jump) => {
     const on = box.querySelector("[aria-current], [aria-pressed=true]"), mark = box.querySelector(".mark").style;
+    const at = [on.offsetLeft, on.offsetTop, on.offsetWidth, on.offsetHeight].join();
+    if (jump && box.at === at) return;                                     // لە شوێنی خۆیەتی
+    box.at = at;
     mark.transition = jump || !mark.width ? "none" : "";
     mark.width = on.offsetWidth + "px";
     mark.height = on.offsetHeight + "px";
@@ -339,29 +385,44 @@
   };
 
   /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
-  const PAGES = { games, companies, rankings, compare, articles };
+  const PAGES = { games, companies, chains, rankings, compare, articles };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
     const id = hash.slice(2), kind = hash.slice(0, 2);
     const c = kind === "c-" && COMPANIES.find(x => x.id === id); if (c) return company(c);
     const g = kind === "g-" && gameOf(id); if (g) return game(g);
+    const s = kind === "s-" && SERIES.find(x => x.id === id); if (s) return chain(s);
     const a = kind === "a-" && ARTICLES.find(x => x.id === id); if (a) return story(a);
     return home();
   };
 
+  // مێنیوی مۆبایل: نووسینی ئایکۆنە هەڵبژێردراوەکە بچووک دەبێتەوە، و ئایکۆنەکانی تر دەخلیسکێن و شوێنەکەی پڕ دەکەنەوە
+  const menu = [...document.querySelectorAll("#menu a")];
+  const places = () => menu.map(a => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, parseFloat(getComputedStyle(a.lastElementChild).fontSize)]; });
+  const settle = was => {
+    const now = places(), how = { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" };
+    menu.forEach((a, i) => {
+      const x = was[i][0] - now[i][0], size = was[i][1] / now[i][1];
+      if (Math.abs(x) > .5) a.moving = a.animate({ translate: [`${x}px`, "0px"] }, how);
+      if (size !== 1) a.lastElementChild.animate({ scale: [size, 1] }, how);
+    });
+  };
+
   const show = () => {
-    const hash = location.hash.slice(1);
+    const hash = location.hash.slice(1), was = drawn === L && !calm.matches && places();
     document.documentElement.lang = ["ckb", "kmr-Arab", "ar", "en"][L];
     document.documentElement.dir = LANGS[L][2];
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
     if (drawn !== L) document.querySelectorAll(".logo").forEach(e => e.innerHTML = logo());
     drawn = L;
-    const at = /^[cg]-/.test(hash) ? "companies" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
+    const at = /^[cg]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
     document.querySelectorAll("#menu a").forEach(a => {
       a.lastElementChild.textContent = t(a.dataset.icon);
       a.dataset.icon === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
+    menu.forEach(a => a.moving && a.moving.cancel());
     glide(find("menu"));
+    if (was) settle(was);
     find("lang").ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
     find("page").innerHTML = pageFor(hash);
     const tabs = document.querySelector(".tabs"); if (tabs) { glide(tabs); sizes.observe(tabs); }
@@ -374,6 +435,7 @@
     home:      "m3 11 9-8 9 8M6 9v11h4v-6h4v6h4V9",
     games:     "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     companies: "M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3",
+    chains:    "M3 9h12v12H3zM7 9V6h11v11h-3M11 6V3h10v11h-3",
     rankings:  "M5 20v-7M12 20V4M19 20v-11",
     compare:   "M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4",
     articles:  "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
@@ -400,7 +462,7 @@
   const fight = (i, v) => { duel[i] = v; turn(() => { page.querySelectorAll(".face")[i].innerHTML = face(gameOf(v)); page.querySelector(".versus").innerHTML = versus(); }); };
   const PICK = {
     lang: v => { L = +v; try { localStorage.setItem("lang", LANGS[L][0]); } catch {} turn(show); },
-    best: v => { rank = v; swap(find("ranked"), ranks(5)); },
+    best: v => { rank = v; swap(find("ranked"), ranks(6, 3)); },
     genre: v => filter("genre", v), mode: v => filter("mode", v), studio: v => filter("studio", v), sort: v => filter("sort", v),
     duel0: v => fight(0, v), duel1: v => fight(1, v),
   };
@@ -460,6 +522,7 @@
   });
 
   page.addEventListener("input", e => {
+    if (e.target.id === "sq") find("chainlist").innerHTML = chainList(e.target.value);
     if (e.target.matches(".seek")) {                                       // گەڕان لەناو لیستی یارییەکاندا
       const words = plain(e.target.value).split(/\s+/).filter(Boolean);
       let title, any;

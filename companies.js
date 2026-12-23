@@ -5,6 +5,7 @@
    staff:   [ژمارە، بەروار، سەرچاوە، about/over]
    money:   n ژمارە، of (bn ملیار، mn ملیۆن، tn تریلیۆن)، in دراو، to کۆتایی ساڵی دارایی، who ئەگەر داهاتی کۆمپانیا گەورەکە بێت،
             usd نزیکەی چەند ملیار دۆلارە، net قازانج (کەمتر لە سفر = زیان)، guess ئەگەر خەمڵاندن بێت، note تێبینی، src سەرچاوە
+            (ئەگەر داهات بە جیا بڵاو نەکرێتەوە، money نانووسرێت)
    past:    [ساڵ، سۆرانی، بادینی، عەرەبی، ئینگلیزی]                                                                       */
 const FIRMS = {
   rockstar: { full: "Rockstar Games, Inc.", site: "https://www.rockstargames.com/", kind: "part", founded: "1998-12",
@@ -111,6 +112,46 @@ const FIRMS = {
       [2019, "Insomniac Games، دروستکەری Marvel's Spider-Man، کڕدرا.", "Insomniac Games، چێکەرێ Marvel's Spider-Man، هاتە کڕین.", "اشترت Sony استوديو Insomniac Games صانع Marvel's Spider-Man.", "Sony bought Insomniac Games, the maker of Marvel's Spider-Man."],
       [2020, "ناوەکەی گۆڕدرا بۆ PlayStation Studios.", "ناڤێ وێ هاتە گوهۆڕین بۆ PlayStation Studios.", "تغيّر الاسم إلى PlayStation Studios.", "The name changed to PlayStation Studios."]],
     wiki: "PlayStation_Studios" },
+
+  naughtydog: { full: "Naughty Dog, LLC", site: "https://www.naughtydog.com/", kind: "part", founded: "1984",
+    by: "Andy Gavin, Jason Rubin", boss: "Neil Druckmann, Alison Mori", old: "JAM Software (1984–1989)",
+    hq: ["سانتا مۆنیکا، کالیفۆرنیا، ئەمریکا", "سانتا مۆنیکا، کالیفۆرنیا، ئەمریکا", "سانتا مونيكا، كاليفورنيا، أمريكا", "Santa Monica, California, United States"],
+    owner: ["Sony Interactive Entertainment، لە 2001 ـەوە. بەشێکە لە PlayStation Studios", "Sony Interactive Entertainment، ژ 2001ێ وەرە. پشکەکە ژ PlayStation Studios", "Sony Interactive Entertainment منذ 2001، وهي جزء من PlayStation Studios", "Sony Interactive Entertainment since 2001, as part of PlayStation Studios"],
+    staff: [400, "2023-07", WIKI + "Naughty_Dog", "over"],
+    series: "Crash Bandicoot, Jak and Daxter, Uncharted, The Last of Us",
+    about: ["Naughty Dog بە یارییە پڕ چیرۆکەکانی وەک The Last of Us و Uncharted ناسراوە. دوو هاوڕێی قوتابخانە دایانمەزراند، و پێش هاتنی بۆ لای Sony یارییەکانی Crash Bandicoot ـی دروست کرد.",
+      "Naughty Dog ب یاریێن خۆ یێن پڕ چیرۆک وەک The Last of Us و Uncharted یا ناسیارە. دوو هەڤالێن قوتابخانێ دامەزراند، و بەری بچیتە دەف Sony یاریێن Crash Bandicoot چێکرن.",
+      "تُعرف Naughty Dog بألعابها الغنية بالقصة مثل The Last of Us وUncharted. أسسها صديقان من أيام المدرسة، وصنعت ألعاب Crash Bandicoot قبل انضمامها إلى Sony.",
+      "Naughty Dog is known for story-rich games such as The Last of Us and Uncharted. Two school friends founded it, and it made the Crash Bandicoot games before joining Sony."],
+    past: [[1984, "Andy Gavin و Jason Rubin، کە هێشتا قوتابی بوون، کۆمپانیای JAM Software ـیان دامەزراند.", "Andy Gavin و Jason Rubin، کو هێشتا قوتابی بوون، کۆمپانیا JAM Software دامەزراند.", "أسس Andy Gavin وJason Rubin، وهما ما زالا طالبين، شركة JAM Software.", "Andy Gavin and Jason Rubin, who were still at school, founded JAM Software."],
+      [1985, "یەکەم یارییان Math Jam بوو، یارییەکی فێربوونی بیرکاری بۆ Apple II.", "ئێکەم یاریا وان Math Jam بوو، یاریەکا فێربوونا بیرکاریێ بۆ Apple II.", "كانت لعبتهما الأولى Math Jam، وهي لعبة لتعليم الحساب على Apple II.", "Their first game was Math Jam, which taught arithmetic on the Apple II."],
+      [1989, "ناوەکەیان گۆڕی بۆ Naughty Dog و Keef the Thief دەرچوو.", "ناڤێ خۆ گوهۆڕین بۆ Naughty Dog و Keef the Thief دەرکەفت.", "غيّرا الاسم إلى Naughty Dog وصدرت Keef the Thief.", "They changed the name to Naughty Dog and released Keef the Thief."],
+      [1996, "Crash Bandicoot دەرچوو و بوو بە یەکێک لە ناسراوترین یارییەکانی PlayStation.", "Crash Bandicoot دەرکەفت و بوو ئێک ژ ناسیارترین یاریێن PlayStation.", "صدرت Crash Bandicoot وصارت من أشهر ألعاب PlayStation.", "Crash Bandicoot came out and became one of the best-known PlayStation games."],
+      [2001, "Sony کۆمپانیاکەی کڕی، و Jak and Daxter دەرچوو.", "Sony کۆمپانیا کڕی، و Jak and Daxter دەرکەفت.", "اشترتها Sony، وصدرت Jak and Daxter.", "Sony bought the company, and Jak and Daxter came out."],
+      [2007, "یەکەم Uncharted بۆ PS3 دەرچوو.", "ئێکەم Uncharted بۆ PS3 دەرکەفت.", "صدرت أول لعبة Uncharted على PS3.", "The first Uncharted came out on PS3."],
+      [2013, "The Last of Us دەرچوو و چەندین خەڵاتی یاریی ساڵی بردەوە.", "The Last of Us دەرکەفت و چەندین خەلاتێن یاریا سالێ برن.", "صدرت The Last of Us وفازت بعدة جوائز للعبة العام.", "The Last of Us came out and won several Game of the Year awards."],
+      [2020, "The Last of Us Part II دەرچوو و لە The Game Awards بوو بە یاریی ساڵ.", "The Last of Us Part II دەرکەفت و ل The Game Awards بوو یاریا سالێ.", "صدرت The Last of Us Part II ونالت لعبة العام في The Game Awards.", "The Last of Us Part II came out and was Game of the Year at The Game Awards."],
+      [2024, "یاریی نوێی Intergalactic: The Heretic Prophet ڕاگەیەنرا. هێشتا بەرواری دەرچوونی نییە.", "یاریا نوی Intergalactic: The Heretic Prophet هاتە ڕاگەهاندن. هێشتا دەمێ دەرکەفتنێ نینە.", "أُعلن عن لعبة جديدة باسم Intergalactic: The Heretic Prophet، ولا موعد لصدورها بعد.", "A new game, Intergalactic: The Heretic Prophet, was announced. It has no release date yet."]],
+    wiki: "Naughty_Dog" },
+
+  santamonica: { full: "Santa Monica Studio", site: "https://sms.playstation.com/", kind: "part", founded: "1999",
+    by: "Allan Becker", boss: "Yumi Yang, Cory Barlog",
+    hq: ["لۆس ئەنجلۆس، کالیفۆرنیا، ئەمریکا", "لۆس ئەنجلۆس، کالیفۆرنیا، ئەمریکا", "لوس أنجلوس، كاليفورنيا، أمريكا", "Los Angeles, California, United States"],
+    owner: ["Sony Interactive Entertainment. بەشێکە لە PlayStation Studios", "Sony Interactive Entertainment. پشکەکە ژ PlayStation Studios", "Sony Interactive Entertainment، وهي جزء من PlayStation Studios", "Sony Interactive Entertainment, as part of PlayStation Studios"],
+    staff: [250, "2024", WIKI + "Santa_Monica_Studio", "over"],
+    series: "God of War",
+    about: ["Santa Monica Studio دروستکەری زنجیرەی God of War ـە. یارمەتیی چەند ستۆدیۆی بچووکیشی داوە، وەک دروستکەرانی Journey.",
+      "Santa Monica Studio چێکەرێ زنجیرا God of Warـێیە. هاریکاریا چەند ستۆدیۆیێن بچویک ژی کریە، وەک چێکەرێن Journey.",
+      "Santa Monica Studio هي صانعة سلسلة God of War. وساعدت أيضًا استوديوهات صغيرة، مثل صنّاع Journey.",
+      "Santa Monica Studio makes the God of War series. It has also helped smaller studios, such as the makers of Journey."],
+    past: [[1999, "Allan Becker کە لە Sony کاری دەکرد دایمەزراند.", "Allan Becker کو ل Sony کار دکر دامەزراند.", "أسسها Allan Becker الذي كان يعمل في Sony.", "Allan Becker, who worked at Sony, founded it."],
+      [2001, "یەکەم یاریی، Kinetica، دەرچوو.", "ئێکەم یاریا وێ، Kinetica، دەرکەفت.", "صدرت لعبتها الأولى Kinetica.", "Its first game, Kinetica, came out."],
+      [2005, "یەکەم God of War دەرچوو.", "ئێکەم God of War دەرکەفت.", "صدرت أول لعبة God of War.", "The first God of War came out."],
+      [2014, "ستۆدیۆکە گواسترایەوە بۆ گەڕەکی Playa Vista لە لۆس ئەنجلۆس.", "ستۆدیۆ هاتە ڤەگوهاستن بۆ تاخێ Playa Vista ل لۆس ئەنجلۆسێ.", "انتقل الاستوديو إلى حي Playa Vista في لوس أنجلوس.", "The studio moved to Playa Vista in Los Angeles."],
+      [2018, "God of War ـی نوێ دەرچوو و لە The Game Awards بوو بە یاریی ساڵ.", "God of War یا نوی دەرکەفت و ل The Game Awards بوو یاریا سالێ.", "صدرت God of War الجديدة ونالت لعبة العام في The Game Awards.", "The new God of War came out and was Game of the Year at The Game Awards."],
+      [2022, "God of War Ragnarök دەرچوو.", "God of War Ragnarök دەرکەفت.", "صدرت God of War Ragnarök.", "God of War Ragnarök came out."],
+      [2026, "God of War: Sons of Sparta دەرچوو. God of War Laufey لە ئایاری 2027 دێت، و سێ یارییە کۆنەکەش سەرلەنوێ دروست دەکرێنەوە.", "God of War: Sons of Sparta دەرکەفت. God of War Laufey ل گولانا 2027ێ دهێت، و هەر سێ یاریێن کەڤن ژی ژ نوو دهێنە چێکرن.", "صدرت God of War: Sons of Sparta. وستصدر God of War Laufey في مايو 2027، ويُعاد أيضًا صنع الألعاب الثلاث القديمة.", "God of War: Sons of Sparta came out. God of War Laufey is due in May 2027, and the three old games are being remade."]],
+    wiki: "Santa_Monica_Studio" },
 
   cdpr: { full: "CD Projekt Red S.A.", site: "https://www.cdprojektred.com/", kind: "public", market: "Warsaw Stock Exchange: CDR", founded: "1994-05",
     by: "Marcin Iwiński, Michał Kiciński", boss: "Michał Nowakowski, Adam Badowski", old: "CD Projekt",

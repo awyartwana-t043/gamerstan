@@ -11,7 +11,7 @@ const root = path.join(__dirname, ".."), to = process.argv[2];
 if (!to || fs.existsSync(to)) throw "Give the name of a new folder";
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const page = read("index.html"), app = read("app.js");
-const code = [...page.matchAll(/(?:src|href)="([\w-]+\.(?:js|css))"/g)].map(m => m[1]);
+const code = [...[...page.matchAll(/(?:src|href)="([\w-]+\.(?:js|css))"/g)].map(m => m[1]), ...fs.readdirSync(root).filter(f => /^parts-\w+\.js$/.test(f))];
 
 const { COMPANIES, ARTICLES, SHOTS, LIVE, SERIES } = new Function(["text.js", "data.js", "pictures.js", "live.js", "series.js"].map(read).join("\n") + ";return { COMPANIES, ARTICLES, SHOTS, LIVE, SERIES }")();
 const games = COMPANIES.flatMap(c => c.games);
@@ -31,7 +31,7 @@ const swap = (text, from, into) => {
 };
 const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const line = start => app.split("\n").find(l => l.trim().startsWith(start));
-let out = app;
+let out = swap(app, "const INSIDE = true;", "const INSIDE = false;");   // claude.ai does not allow the YouTube player, so parts open on YouTube
 out = swap(out, line("const wide = "), `  // وێنەکان لە چەند فایلێکدا کۆ کراونەتەوە (tools/claude.js). هەر وێنەیەک کاتێک دێت کە نزیکی شاشە بێت
   const PACK = ${JSON.stringify(pack)}, FIRST = ${JSON.stringify(show)}, packs = {};
   const packed = (file, key, more) => \`<img src="${EMPTY}" data-pack="\${file}/\${key}" alt="" \${more}>\`;

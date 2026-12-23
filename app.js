@@ -78,6 +78,10 @@
   // هەموو یارییەکانی Call of Duty یەک ژمارەیان هەیە، بۆیە تەنها جارێک دەردەکەون
   const ranked = by => sorted(GAMES.filter(g => SORTS[by].get(g) > 0 && !(by === "live" && (g.hub === 2 || g.pair === 2))), by);
 
+  // زمانی ڤیدیۆ، لە تەنیشت ناوی یوتوبەرەکە
+  const tag = lang => lang === "no" ? "" : `<i class="tag">${SPOKEN[lang][L]}</i>`;
+  const countParts = n => `${num(n)} ${t(n > 10 ? "parts" : "partsFew")}`;
+
   // لۆگۆی کۆمپانیا، لە logos.js
   const badge = c => LOGOS[c.id] ? `<svg class="badge" viewBox="${LOGOS[c.id][0]}" aria-hidden="true">${LOGOS[c.id][1]}</svg>` : "";
 
@@ -262,10 +266,12 @@
 
     // ڤیدیۆی تەواوی یارییەکە، و ناودارەکانی. لینکەکان یەکسەر لە YouTube یان Twitch دەکرێنەوە
     const out = (url, inside) => `<li><a href="${url}" target="_blank" rel="noopener">${inside}</a></li>`;
-    // زمانەکە لە تەنیشت ناوەکەیە
-    const tag = lang => lang === "no" ? "" : `<i class="tag">${SPOKEN[lang][L]}</i>`;
-    const watch = (WATCH[g.id] || []).map(([x, lang, id, n, some]) => out(`https://www.youtube.com/watch?v=${id}`, `<span class="play">${pic(g.id)}</span><span><b>${who(x)}${tag(lang)}</b>
-      <small>${lang === "no" ? `${SPOKEN.no[L]}${comma()}` : ""}${n ? `${num(n)} ${t(n > 10 ? "parts" : "partsFew")}${comma()}` : ""}<bdi>YouTube</bdi></small>${some ? `<small>${t("someOf")}</small>` : ""}</span>`));
+    const watch = (WATCH[g.id] || []).map(([x, lang, id, n, some], i) => {
+      const old = WATCHED[id.slice(0, 11)], left = old && old.at[old.id];
+      return `<li><a href="#v-${i}-${g.id}"><span class="play">${pic(g.id)}</span><span><b>${who(x)}${tag(lang)}</b>
+      <small>${[lang === "no" && SPOKEN.no[L], n && countParts(n), !INSIDE && "<bdi>YouTube</bdi>"].filter(Boolean).join(comma()) || t("oneVideo")}</small>${some ? `<small>${t("someOf")}</small>` : ""}
+      ${old ? `<small class="back">${t("goOn")}: ${[n && `${t("part")} ${num(old.i + 1)}`, left > 0 && clock(left)].filter(Boolean).join(comma()) || t("again")}</small>` : ""}</span></a></li>`;
+    });
     const stars = (STARS[g.id] || []).map(([x, job, id, lang = "en"]) => out(/^http/.test(id) ? id : `https://www.youtube.com/@${id}`, `<b>${who(x)}${tag(lang)}</b><small>${JOBS[job][L]}${comma()}<bdi>${/twitch/.test(id) ? "Twitch" : "YouTube"}</bdi></small>`));
 
     return `${hero(g.id, name(g), MODES[MODE[g.id]][L])}<section class="game">
@@ -295,6 +301,112 @@
       ${more.length ? `<h2>${t("more")}</h2>${fold("games", cards(more, "rating"), more.length, 4)}` : ""}
       ${sources(links)}
     </section>`;
+  };
+
+  /* ٥.١ پەڕەی ڤیدیۆ: لێدەرەکە لە سەرەوە، هەموو بەشەکان لە ژێریدا */
+  const INSIDE = true;                                                     // claude.ai ڕێگە بە لێدەری YouTube نادات، بۆیە tools/claude.js لەوێ دەیکات بە false
+  const YT = "https://www.youtube.com";
+
+  // چیت سەیر کردووە: { یەکەم ڤیدیۆی لیستەکە: { i: کام بەش, id: ڤیدیۆکەی, at: { ڤیدیۆ: چرکە، یان -1 ئەگەر تەواو بووبێت } } }
+  let WATCHED = {};
+  try { WATCHED = JSON.parse(localStorage.getItem("watched")) || {}; } catch {}
+  const keep = () => { try { localStorage.setItem("watched", JSON.stringify(WATCHED)); } catch {} };
+  const clock = s => { const two = n => String(n).padStart(2, "0"), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return num(h ? `${h}:${two(m)}:${two(Math.floor(s % 60))}` : `${m}:${two(Math.floor(s % 60))}`); };
+
+  const filmPage = (g, [x, lang, , n, some]) => `<section class="film">
+    ${crumbs([[`c-${g.c.id}`, name(g.c)], [`g-${g.id}`, name(g)]])}
+    <h1>${who(x)}${tag(lang)}</h1>
+    <div class="cinema${n ? "" : " one"}">
+      <div class="stage"><div id="player"></div></div>
+      <div class="about"><p id="now" aria-live="polite"></p><p id="oops" class="note" hidden>${t("oops")}</p>
+        <div class="keys">${n ? `<button data-go="-1">${t("before")}</button><button data-go="1">${t("after")}</button>` : ""}<button id="big" hidden>${t("bigger")}</button><a id="tube" target="_blank" rel="noopener">${t("onTube")}</a></div>
+        ${INSIDE ? "" : `<p class="note">${t("outside")}</p>`}${some ? `<p class="note">${t("someOf")}</p>` : ""}</div>
+      ${n ? `<div class="all"><h2>${t("allParts")} <small>${num(n)}</small></h2><div id="parts"></div></div>` : ""}
+    </div></section>`;
+
+  let film = null;                                                         // ئەو ڤیدیۆیەی ئێستا کراوەیە
+  const memory = () => WATCHED[film.first] ||= { i: 0, id: film.first, at: {} };
+  const partName = i => film.list[i][1] ? `<bdi>${film.list[i][1].replace(/&/g, "&amp;").replace(/</g, "&lt;")}</bdi>` : `${t("part")} ${num(i + 1)}`;
+  const tubeLink = i => { const [id] = film.list[i], list = film.w[2].split("&")[1], at = WATCHED[film.first]?.at[id]; return `${YT}/watch?v=${id}${list ? "&" + list : ""}${at > 0 ? `&t=${at}s` : ""}`; };
+
+  // هێڵی سوور و ناوی بەشی ئێستا نوێ دەکاتەوە
+  const mark = () => {
+    const { list, i } = film, at = WATCHED[film.first]?.at || {};
+    find("now").innerHTML = list.length > 1 ? `<small>${t("part")} ${num(i + 1)} ${t("outOf")} ${num(list.length)}</small> <b>${partName(i)}</b>` : "";
+    find("tube").href = tubeLink(i);
+    page.querySelectorAll("[data-go]").forEach(b => b.disabled = !list[i + +b.dataset.go]);
+    page.querySelectorAll("[data-part]").forEach((b, k) => {
+      const [id, , sec] = list[k], s = at[id] || 0;
+      k === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+      b.querySelector(".bar span").style.width = `${s < 0 ? 100 : sec ? Math.min(100, s / sec * 100) : 0}%`;
+      b.querySelector(".bar").hidden = !s;
+      b.querySelector(".done").textContent = s < 0 ? t("done") : "";
+    });
+  };
+
+  const order = (func, ...args) => find("tv") && find("tv").contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id: "tv", channel: "widget" }), YT);
+  // بەشی i دادەنێت، لەو شوێنەوە کە بەجێت هێشت. go: یەکسەر لێی بدات
+  const put = (i, go) => {
+    const [id] = film.list[i], was = WATCHED[film.first]?.at[id], at = was > 5 ? was - 3 : 0;
+    Object.assign(film, { i, on: null, played: false });
+    if (go) { Object.assign(memory(), { i, id }); keep(); }
+    find("oops").hidden = true;
+    if (!INSIDE) find("player").innerHTML = `<a href="${tubeLink(i)}" target="_blank" rel="noopener" class="play" aria-label="${t("onTube")}">${pic(film.g.id)}</a>`;
+    else if (film.live) order("loadVideoById", { videoId: id, startSeconds: at });
+    else find("player").innerHTML = `<iframe id="tv" src="${YT}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&start=${at}${go ? "&autoplay=1" : ""}${/^http/.test(location.origin) ? `&origin=${location.origin}` : ""}" title="${film.g.name}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><button id="small" aria-label="${t("smaller")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>`;
+    mark();
+  };
+
+  const loadParts = lang => PARTS[lang] ? null : new Promise(done => { const s = document.createElement("script"); s.src = `parts-${lang}.js`; s.onload = s.onerror = done; document.head.append(s); });
+  const openFilm = async (g, w) => {
+    const [, lang, id, n] = w, my = film = { g, w, first: id.slice(0, 11), i: 0, live: false, on: null };
+    if (n) await loadParts(lang);
+    if (film !== my) return;                                               // لەو کاتەدا پەڕەکە گۆڕا
+    const list = my.list = n && PARTS[lang] && PARTS[lang][my.first] || [[my.first, "", 0]], old = WATCHED[my.first];
+    let i = old ? Math.max(0, list.findIndex(x => x[0] === old.id)) : 0;
+    if (old && old.at[list[i][0]] < 0 && list[i + 1]) i++;                 // ئەو بەشەی تەواوت کردووە، دواتر دەستت پێ دەکات
+    if (find("parts")) {
+      if (i > 11) opened.add(spot("parts"));
+      find("parts").innerHTML = fold("parts", `<ol class="parts">${list.map(([, , sec], k) => {
+        const inner = `<i class="n">${k + 1}</i><span><b>${partName(k)}</b><small>${sec ? clock(sec) : ""} <em class="done"></em></small><span class="bar" hidden><span></span></span></span>`;
+        return `<li>${INSIDE ? `<button data-part="${k}">${inner}</button>` : `<a data-part="${k}" href="${tubeLink(k)}" target="_blank" rel="noopener">${inner}</a>`}</li>`;
+      }).join("")}</ol>`, list.length, 12);
+    }
+    find("big").hidden = !INSIDE || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    put(i);
+  };
+
+  // لێدەرەکە پێمان دەڵێت ڤیدیۆکە لە کام چرکەدایە و کەی تەواو بوو
+  addEventListener("message", e => {
+    const tv = find("tv");
+    if (!film || !tv || e.source !== tv.contentWindow || e.origin !== YT) return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    const info = m.info && typeof m.info === "object" ? m.info : {}, [id, , sec] = film.list[film.i];
+    if (!film.live && /^(initialDelivery|onReady)$/.test(m.event)) { film.live = true; order("addEventListener", "onError"); }
+    if (m.event === "onError") find("oops").hidden = false;
+    if (info.videoData && info.videoData.video_id) film.on = info.videoData.video_id;
+    if (film.on !== id) return;                                            // هێشتا باسی بەشی پێشوو دەکات
+    if (info.playerState === 1) film.played = true;
+    if (!film.played) return;
+    const at = Math.floor(info.currentTime), long = info.duration || sec, old = Object.assign(memory(), { i: film.i, id });
+    if (at > 5) {
+      old.at[id] = long && at > long - 15 ? -1 : at;
+      if (Date.now() - (film.kept || 0) > 5000) { film.kept = Date.now(); keep(); mark(); }   // هەر 5 چرکە جارێک پاشەکەوت دەکرێت
+    }
+    if (info.playerState === 0) {
+      old.at[id] = -1; film.played = false; keep();
+      film.list[film.i + 1] ? put(film.i + 1, true) : mark();
+    }
+  });
+  addEventListener("pagehide", keep);
+  document.addEventListener("visibilitychange", () => document.hidden && keep());
+
+  // گەورەکردن بۆ هەموو شاشەکە، و بچووککردنەوە
+  const bigger = on => {
+    const box = find("player");
+    if (!on) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const done = (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+    if (done) done.then(() => screen.orientation.lock("landscape")).catch(() => {});   // مۆبایل: بە پانی
   };
 
   const rankings = () => `<section><h1>${t("rankings")}</h1>
@@ -385,12 +497,14 @@
   };
 
   /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
+  const filmOf = hash => { const [, i, id] = hash.match(/^v-(\d+)-(.+)$/) || [], g = id && gameOf(id), w = g && (WATCH[id] || [])[i]; return w && [g, w]; };
   const PAGES = { games, companies, chains, rankings, compare, articles };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
     const id = hash.slice(2), kind = hash.slice(0, 2);
     const c = kind === "c-" && COMPANIES.find(x => x.id === id); if (c) return company(c);
     const g = kind === "g-" && gameOf(id); if (g) return game(g);
+    const v = filmOf(hash); if (v) return filmPage(...v);
     const s = kind === "s-" && SERIES.find(x => x.id === id); if (s) return chain(s);
     const a = kind === "a-" && ARTICLES.find(x => x.id === id); if (a) return story(a);
     return home();
@@ -415,7 +529,7 @@
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
     if (drawn !== L) document.querySelectorAll(".logo").forEach(e => e.innerHTML = logo());
     drawn = L;
-    const at = /^[cg]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
+    const at = /^[cgv]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
     document.querySelectorAll("#menu a").forEach(a => {
       a.lastElementChild.textContent = t(a.dataset.icon);
       a.dataset.icon === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
@@ -424,7 +538,10 @@
     glide(find("menu"));
     if (was) settle(was);
     find("lang").ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
+    if (film) keep();
+    film = null;
     find("page").innerHTML = pageFor(hash);
+    const v = filmOf(hash); if (v) openFilm(...v);
     const tabs = document.querySelector(".tabs"); if (tabs) { glide(tabs); sizes.observe(tabs); }
     if (find("q")) { find("q").placeholder = find("q").ariaLabel = t("search"); find("q").value = F.q; }
     if (find("list")) drawList(true);
@@ -535,10 +652,24 @@
   });
   page.addEventListener("change", e => { if (e.target.id === "free") filter("free", e.target.checked); });
   page.addEventListener("submit", e => { e.preventDefault(); go("games"); });
+  page.addEventListener("load", e => {                                      // لێدەرەکە کرایەوە: داوای لێ دەکەین هەواڵمان بداتێ
+    if (e.target.id !== "tv") return;
+    const tv = e.target, my = film;
+    let n = 0;
+    const ask = setInterval(() => {
+      if (film !== my || film.live || !tv.isConnected || ++n > 40) return clearInterval(ask);
+      tv.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "tv", channel: "widget" }), YT);
+    }, 250);
+  }, true);
   page.addEventListener("click", e => {
+    const p = e.target.closest("a[data-part]"); if (p) { put(+p.dataset.part, true); return; }   // claude.ai: بیری دەمێنێت کام بەشت کردەوە
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.show) { play = false; b.parentElement.classList.remove("auto"); project(+b.dataset.show); }
     if (b.dataset.fold) reveal(b);
+    if (b.dataset.part && film.i !== +b.dataset.part) put(+b.dataset.part, true);
+    if (b.dataset.go) put(film.i + +b.dataset.go, true);
+    if (b.id === "big") bigger(true);
+    if (b.id === "small") bigger(false);
     if (b.id === "next") { shown += STEP; drawList(true); find("list").querySelectorAll(".cover")[shown - STEP].focus({ preventScroll: true }); }
     if (b.id === "clear") { Object.assign(F, { q: "", genre: "", mode: "", studio: "", free: false }); show(); }
     if (b.dataset.rank) {

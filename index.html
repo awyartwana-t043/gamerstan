@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>گەیمەرستان</title>
   <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology site in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers search and filter 48 games from 18 companies; see players, sales, critics' score, awards and PC requirements; open full-game playthrough videos, many in Kurdish; find famous YouTubers and streamers of each multiplayer game; view rankings, compare two games, and look up each company's owner, revenue and history. Dark, photographic look with official game pictures; also called a game database or video game stats site.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&family=Reem+Kufi:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- سەرەوە: ناو و زمان -->
   <header>
-    <a class="logo" href="#home" data-t="brand"></a>
+    <a class="logo" href="#home"></a>
     <!-- مێنیو: لە مۆبایل دەچێتە خوارەوە، لە شاشەی گەورە لە سەرەوەیە -->
     <nav id="menu">
+      <i class="mark"></i>   <!-- نیشانە سوورەکە: دەچێتە پشت ئایکۆنی ئەو پەڕەیەی لێیت -->
       <a href="#home" data-icon="home"></a>
       <a href="#games" data-icon="games"></a>
       <a href="#companies" data-icon="companies"></a>
@@ -22,7 +23,7 @@
       <a href="#compare" data-icon="compare"></a>
       <a href="#articles" data-icon="articles"></a>
     </nav>
-    <div id="lang" class="pop"></div>
+    <div id="tongue" class="pop"></div>
   </header>
 
   <!-- app.js ناوەڕۆکی هەر پەڕەیەک لێرە دادەنێت -->
@@ -33,8 +34,10 @@
     <h2 data-t="about"></h2>
     <p data-t="aboutText"></p>
     <p data-t="art"></p>
+    <a class="logo" href="#home"></a>
   </footer>
 
+  <script src="logo.js"></script>   <!-- ناوی گەیمەرستان وەک وێنە -->
   <script src="data.js"></script>   <!-- کۆمپانیا و یارییەکان -->
   <script src="companies.js"></script> <!-- زانیاریی کۆمپانیاکان: خاوەن، داهات، بنکە، مێژوو -->
   <script src="live.js"></script>   <!-- ژمارەی یاریزانان لە Steam -->

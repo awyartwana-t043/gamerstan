@@ -12,7 +12,7 @@
   const big = n => num(n.toLocaleString("en-US"));
   const name = x => `<bdi>${x.name}</bdi>`;
   // هەر یارییەک وێنەیەکی گەورە، یەکێکی بچووک (-s) و بەرگێکی (-p) هەیە
-  const wide = id => `<img src="img/${id}.webp" width="1600" height="900" alt="">`;
+  const wide = id => `<img src="img/${id}.webp" width="1600" height="900" alt="" style="background: url(img/${id}-s.webp) 50% 25% / cover">`;   // تا گەورەکە دێت، بچووکەکە دیارە
   const pic = id => `<img src="img/${id}-s.webp" width="640" height="360" alt="" loading="lazy">`;
   const cover = id => `<img src="img/${id}-p.webp" width="480" height="720" alt="" loading="lazy">`;
 
@@ -71,7 +71,7 @@
     <a href="#a-${a.id}">${pic(a.img)}<small>${t(a.kind)}</small><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
 
   // وێنەی گەورەی سەرەوەی پەڕە، لەگەڵ ناو و دەقێکی کورت لەسەری
-  const hero = (id, title, text) => `<section class="hero${SMALL.includes(id) ? " small" : ""}">${wide(id)}<div class="over">${SMALL.includes(id) ? cover(id) : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
+  const hero = (id, title, text, long) => `<section class="hero${SMALL.includes(id) ? " small" : ""}${long ? " long" : ""}">${wide(id)}<div class="over">${SMALL.includes(id) ? cover(id) : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
 
   // یەکەم ڕستەی ناساندنەکە
   const line = g => say(INTRO[g.id]).match(/^.*?[.؟?!](?=\s|$)/)?.[0] || say(INTRO[g.id]);
@@ -81,11 +81,11 @@
   const head = (title, link) => `<div class="head"><h2>${t(title)}</h2><a href="#${link}">${t("seeAll")}</a></div>`;
 
   const searchBox = `<input id="q" name="q" type="search" autocomplete="off" placeholder="" aria-label="">`;
-  const options = (list, now) => list.map(([v, text]) => `<option value="${v}"${v === now ? " selected" : ""}>${text}</option>`).join("");
 
-  // لیستێک کە لە شوێنی خۆی دەکرێتەوە: زمان، و سەردێڕی پەڕەی سەرەکی. what ناوی data ـەکەیە
-  const pop = (what, list, now) => `<button class="open" aria-expanded="false">${list.find(x => x[0] === now)[1]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="list" hidden>${list.map(([v, text]) => `<button data-${what}="${v}" aria-pressed="${v === now}">${text}</button>`).join("")}</div>`;
+  // لیستێک کە لە شوێنی خۆی دەکرێتەوە. what ناوی لیستەکەیە، و ئەوەی بەهای نییە (null) سەردێڕی بەشێکە
+  const pop = (what, list, now, label) => `<button class="open" id="${what}" aria-expanded="false"${label ? ` aria-label="${label}: ${list.find(x => x[0] === now)[1]}"` : ""}><span dir="auto">${list.find(x => x[0] === now)[1]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="list">${list.map(([v, text], i) => v === null ? `<p>${text}</p>` : `<button data-pick="${what}" data-v="${v}" aria-pressed="${v === now}" style="--i:${Math.min(i, 9)}">${text}</button>`).join("")}</div>`;
+  const field = (what, list, now, label) => `<div class="pop field">${pop(what, list, now, label)}</div>`;
 
   /* ٤. ئەوەی بەکارهێنەر هەڵیبژاردووە */
   const F = { q: "", genre: "", mode: "", studio: "", sort: "live", free: false };  // فلتەرەکانی پەڕەی یارییەکان
@@ -98,15 +98,17 @@
   const RANKS = ["live", "rating", "awards", "sales"];
   const rankText = () => `${rank === "live" ? `${t("steam")}${comma()}${liveTime()}. ` : rank === "awards" ? `${t("tgaWins")}. ` : rank === "rating" ? `${t("critics")}. ` : ""}${rank === "rating" ? "" : t("rankNote")}`;
 
+  const ranks = n => `${table(ranked(rank).slice(0, n), rank)}<p class="note">${rankText()}</p>`;
+
   // پەڕەی سەرەکی: پەنجە لە سەردێڕەکە بدە و جۆری ڕیزبەندییەکە بگۆڕە
   const best = () => `<div class="head"><h2 class="pop">${pop("best", RANKS.map(k => [k, t(k === "live" ? "top" : SORTS[k].text)]), rank)}</h2><a href="#rankings">${t("seeAll")}</a></div>
-    ${table(ranked(rank).slice(0, 5), rank)}<p class="note">${rankText()}</p>`;
+    <div id="ranked">${ranks(5)}</div>`;
 
   const home = () => `
     <section class="hero first"><a class="screen" href="#g-${SHOW[now]}">${scene(gameOf(SHOW[now]))}</a>
-      <div class="picks">${SHOW.map((id, i) => `<button data-show="${i}" aria-pressed="${i === now}" aria-label="${gameOf(id).name}">${pic(id)}</button>`).join("")}</div></section>
+      <div class="picks${play ? " auto" : ""}">${SHOW.map((id, i) => `<button data-show="${i}" aria-pressed="${i === now}" aria-label="${gameOf(id).name}">${pic(id)}</button>`).join("")}</div></section>
     <section class="find"><h1>${t("tagline")}</h1><form id="find">${searchBox}<button class="button">${t("searchGo")}</button></form></section>
-    <section id="best">${best()}</section>
+    <section>${best()}</section>
     <section><div class="head"><h2>${t("watchKurd")}</h2><a href="#games" data-see="kurd">${t("seeAll")}</a></div>
       <div class="covers">${sorted(kurdish, "new").slice(0, 6).map(g => card(g, WATCH[g.id].filter(isKurdish).map(w => say(WHO[w[0]])).join(comma()))).join("")}</div></section>
     <section>${head("fresh", "games")}${cards(sorted(GAMES, "new").slice(0, 6), "new")}</section>
@@ -116,10 +118,10 @@
   const games = () => `<section><h1>${t("games")}</h1>
     <div class="filters">
       ${searchBox}
-      <select id="genre" aria-label="${t("genre")}">${options([["", t("allGenres")], ...Object.keys(GENRES).map(k => [k, GENRES[k][L]])], F.genre)}</select>
-      <select id="mode" aria-label="${t("mode")}">${options([["", t("allModes")], ["story", t("onlyStory")], ["multi", t("onlyMulti")], ["kurd", t("onlyKurd")]], F.mode)}</select>
-      <select id="studio" aria-label="${t("maker")}">${options([["", t("allStudios")], ...COMPANIES.map(c => [c.id, c.name])], F.studio)}</select>
-      <select id="sort" aria-label="${t("sort")}">${options(Object.keys(SORTS).map(k => [k, t(SORTS[k].text)]), F.sort)}</select>
+      ${field("genre", [["", t("allGenres")], ...Object.keys(GENRES).map(k => [k, GENRES[k][L]])], F.genre, t("genre"))}
+      ${field("mode", [["", t("allModes")], ["story", t("onlyStory")], ["multi", t("onlyMulti")], ["kurd", t("onlyKurd")]], F.mode, t("mode"))}
+      ${field("studio", [["", t("allStudios")], ...COMPANIES.map(c => [c.id, c.name])], F.studio, t("maker"))}
+      ${field("sort", Object.keys(SORTS).map(k => [k, t(SORTS[k].text)]), F.sort, t("sort"))}
       <label class="check"><input type="checkbox" id="free"${F.free ? " checked" : ""}> ${t("onlyFree")}</label>
     </div>
     <div id="list" aria-live="polite"></div></section>`;
@@ -135,9 +137,9 @@
       const text = plain(`${g.name} ${g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")}`);
       return words.every(w => text.includes(w)) && (!F.genre || g.genre === F.genre) && (!F.mode || (F.mode === "kurd" ? kurdish.includes(g) : MODE[g.id] !== (F.mode === "story" ? "multi" : "story"))) && (!F.studio || g.c.id === F.studio) && (!F.free || g.free);
     }), F.sort);
-    find("list").innerHTML = list.length
+    swap(find("list"), list.length
       ? `<p class="note">${num(list.length)} ${t("found")}</p>${cards(list, F.sort)}`
-      : `<div class="empty"><p>${t("nothing")}</p><button id="clear" class="button">${t("clear")}</button></div>`;
+      : `<div class="empty"><p>${t("nothing")}</p><button id="clear" class="button">${t("clear")}</button></div>`);
   };
 
   const companies = () => `<section><h1>${t("companies")}</h1>${studios()}</section>`;
@@ -236,38 +238,90 @@
   };
 
   const rankings = () => `<section><h1>${t("rankings")}</h1>
-    <div class="tabs">${RANKS.map(k => `<button data-rank="${k}" aria-pressed="${k === rank}">${t(SORTS[k].text)}</button>`).join("")}</div>
-    ${table(ranked(rank).slice(0, 20), rank)}
-    <p class="note">${rankText()}</p></section>`;
+    <div class="tabs"><i class="mark"></i>${RANKS.map(k => `<button data-rank="${k}" aria-pressed="${k === rank}">${t(SORTS[k].text)}</button>`).join("")}</div>
+    <div id="ranked">${ranks(20)}</div></section>`;
 
-  const compare = () => {
+  const face = g => `${cover(g.id)}<b>${name(g)}</b>`;
+  const versus = () => {
     const [a, b] = duel.map(gameOf);
-    const choose = (i, g) => `<div class="p${i + 1}">${cover(g.id)}<b>${name(g)}</b>
-      <select id="duel${i}" dir="ltr" aria-label="${t(i ? "p2" : "p1")}">${COMPANIES.map(c => `<optgroup label="${c.name}">${options(c.games.map(x => [x.id, x.name]), g.id)}</optgroup>`).join("")}</select></div>`;
     const row = (label, value, show) => {
       const [x, y] = [value(a), value(b)];
       const cell = (g, me, other, i) => `<p class="p${i}${x && y && me > other ? " win" : ""}">${show(g) || t("unknown")}</p>`;
       return `<div class="row"><h3>${t(label)}</h3>${cell(a, x, y, 1)}${cell(b, y, x, 2)}</div>`;
     };
     const plainRow = (label, show) => row(label, () => 0, show);
+    return `${row("players", live, g => live(g) && big(live(g)))}
+      ${row("sales", copies, g => copies(g) ? amount(g.sales) : g.free ? t("free") : "")}
+      ${row("rating", g => g.rating, g => num(g.rating))}
+      ${row("tgaWins", wins, g => num(wins(g)))}
+      ${plainRow("maker", g => name(g.c))}${plainRow("released", g => date(g.date))}${plainRow("genre", g => GENRES[g.genre][L])}${plainRow("mode", g => MODES[MODE[g.id]][L])}
+      ${plainRow("price", g => t(g.free ? "free" : "paid"))}${plainRow("platforms", g => `<bdi>${g.on}</bdi>`)}`;
+  };
+  const compare = () => {
+    const all = COMPANIES.flatMap(c => [[null, c.name], ...c.games.map(g => [g.id, g.name])]);
     return `<section><h1>${t("compare")}</h1><p class="lead">${t("pick")}</p>
-      <div class="duel">${choose(0, a)}${choose(1, b)}</div>
-      <div class="versus">
-        ${row("players", live, g => live(g) && big(live(g)))}
-        ${row("sales", copies, g => copies(g) ? amount(g.sales) : g.free ? t("free") : "")}
-        ${row("rating", g => g.rating, g => num(g.rating))}
-        ${row("tgaWins", wins, g => num(wins(g)))}
-        ${plainRow("maker", g => name(g.c))}${plainRow("released", g => date(g.date))}${plainRow("genre", g => GENRES[g.genre][L])}${plainRow("mode", g => MODES[MODE[g.id]][L])}
-        ${plainRow("price", g => t(g.free ? "free" : "paid"))}${plainRow("platforms", g => `<bdi>${g.on}</bdi>`)}
-      </div><p class="note">${t("steam")}${comma()}${liveTime()}</p></section>`;
+      <div class="duel">${[0, 1].map(i => `<div><div class="face">${face(gameOf(duel[i]))}</div>${field("duel" + i, all, duel[i], t(i ? "p2" : "p1"))}</div>`).join("")}</div>
+      <div class="versus">${versus()}</div><p class="note">${t("steam")}${comma()}${liveTime()}</p></section>`;
   };
 
   const articles = () => `<section><h1>${t("articles")}</h1>${posts()}</section>`;
 
-  const story = a => `${hero(a.img, say(a.title))}
+  const story = a => `${hero(a.img, say(a.title), "", true)}
     <section class="story">${crumbs([["articles", t("articles")]])}${a.body[L].map(p => `<p>${say([p, p, p, p])}</p>`).join("")}${a.link ? `<a class="button" href="#${a.link}">${name(gameOf(a.link.slice(2)))}</a>` : ""}</section>`;
 
-  /* ٦. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
+  /* ٦. ناوی سایتەکە و جوڵەکان */
+  let drawn;                                                               // ناوەکە بە کام زمان کێشراوە
+  const logo = () => {
+    const { box, d, dots, r } = LOGO[["kurdish", "kurdish", "arabic", "english"][L]];
+    return `<svg viewBox="${box.join(" ")}" style="--h:${box[3]}" role="img" aria-label="${t("brand")}"><path d="${d}"/>${dots.map(([x, y], i) => `<path class="dot" style="--i:${i}" d="M${x} ${(y - r).toFixed(1)}l${r} ${r} ${-r} ${r} ${-r} ${-r}z"/>`).join("")}</svg>`;
+  };
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");             // بەکارهێنەر جوڵەی کەمی دەوێت
+  let play = !calm.matches;                                                // وێنەکانی سەرەوە خۆیان بگۆڕێن؟
+
+  // نیشانە سوورەکە دەخلیسکێت بۆ لای ئەوەی هەڵبژێردراوە
+  const glide = (box, jump) => {
+    const on = box.querySelector("[aria-current], [aria-pressed=true]"), mark = box.querySelector(".mark").style;
+    mark.transition = jump || !mark.width ? "none" : "";
+    mark.width = on.offsetWidth + "px";
+    mark.height = on.offsetHeight + "px";
+    mark.translate = `${on.offsetLeft}px ${on.offsetTop}px`;
+    mark.setProperty("--turn", `${Math.round(on.offsetLeft / on.offsetWidth) * 90}deg`);
+  };
+  const sizes = new ResizeObserver(list => list.forEach(e => e.target.isConnected && glide(e.target.closest("#menu, .tabs"), true)));   // فۆنت یان پانیی شاشە گۆڕا
+
+  // ناوەڕۆکی نوێ دادەنێت، و ئەوانەی پێشتر هەبوون لە شوێنی کۆنەوە دەخلیسکێن بۆ شوێنی نوێ
+  const swap = (box, html) => {
+    const items = () => [...box.querySelectorAll(".scores a, .cover")];
+    const old = new Map(items().map(a => [a.hash, [a.getBoundingClientRect(), a.querySelector("img")]]));
+    box.innerHTML = html;
+    if (!old.size) return;
+    const now = items().map(a => [a, a.getBoundingClientRect()]);
+    now.forEach(([a, to], i) => {
+      const [from, img] = old.get(a.hash) || [];
+      if (img) a.querySelector("img").replaceWith(img);                    // هەمان وێنە بەکار دێتەوە، بۆ ئەوەی نەترووکێت
+      if (calm.matches || to.top > innerHeight) return;
+      a.animate(from ? { translate: [`${from.left - to.left}px ${from.top - to.top}px`, "0 0"] } : { translate: ["0 22px", "0 0"], opacity: [0, 1] },
+        { duration: 480, delay: from ? 0 : Math.min(i, 9) * 35, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
+    });
+  };
+
+  // پەڕە نوێیەکە بە نەرمی دێت. ئەگەر وێنەیەک لە هەردوو پەڕەکەدا هەبێت، خۆی گەورە یان بچووک دەبێتەوە
+  const seen = img => { const r = img && img.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? img : null; };
+  const turn = (change, from, to) => {
+    if (calm.matches || !document.startViewTransition) return change();
+    let end;
+    if (seen(from)) from.style.viewTransitionName = "pic";
+    const move = document.startViewTransition(() => {
+      change();
+      end = seen(from && to && to());
+      if (end) end.style.viewTransitionName = "pic";
+    });
+    move.ready.catch(() => {});
+    move.finished.catch(() => {}).then(() => { if (end) end.style.viewTransitionName = ""; });
+  };
+
+  /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
   const PAGES = { games, companies, rankings, compare, articles };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
@@ -283,19 +337,22 @@
     document.documentElement.lang = ["ckb", "kmr-Arab", "ar", "en"][L];
     document.documentElement.dir = LANGS[L][2];
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+    if (drawn !== L) document.querySelectorAll(".logo").forEach(e => e.innerHTML = logo());
+    drawn = L;
     const at = /^[cg]-/.test(hash) ? "companies" : /^a-/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
     document.querySelectorAll("#menu a").forEach(a => {
       a.lastElementChild.textContent = t(a.dataset.icon);
       a.dataset.icon === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
-    find("lang").innerHTML = pop("lang", LANGS.map((l, i) => [i, l[1]]), L);
-    find("lang").firstChild.ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
+    glide(find("menu"));
+    find("lang").ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
     find("page").innerHTML = pageFor(hash);
+    const tabs = document.querySelector(".tabs"); if (tabs) { glide(tabs); sizes.observe(tabs); }
     if (find("q")) { find("q").placeholder = find("q").ariaLabel = t("search"); find("q").value = F.q; }
     if (find("list")) drawList();
   };
 
-  /* ٧. ئایکۆنەکانی مێنیو */
+  /* ٨. ئایکۆنەکانی مێنیو */
   const ICONS = {
     home:      "m3 11 9-8 9 8M6 9v11h4v-6h4v6h4V9",
     games:     "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
@@ -304,55 +361,95 @@
     compare:   "M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4",
     articles:  "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
   };
-  document.querySelectorAll("#menu a").forEach(a => a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[a.dataset.icon]}"/></svg><span></span>`);
+  document.querySelectorAll("#menu a").forEach(a => a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${ICONS[a.dataset.icon]}"/></svg><span></span>`);
 
-  /* ٨. دەستپێکردن و گوێگرتن لە بەکارهێنەر */
+  /* ٩. دەستپێکردن و گوێگرتن لە بەکارهێنەر */
   const page = find("page");
-  const shut = except => document.querySelectorAll(".open[aria-expanded=true]").forEach(b => {
-    if (b !== except) { b.setAttribute("aria-expanded", false); b.nextElementSibling.hidden = true; }
-  });
+  find("tongue").innerHTML = pop("lang", LANGS.map((l, i) => [i, l[1]]), L);
+
+  // لیستەکان: کردنەوە و داخستن
+  const shut = except => document.querySelectorAll(".open[aria-expanded=true]").forEach(b => b !== except && b.setAttribute("aria-expanded", false));
+  const unfold = b => {
+    const list = b.nextElementSibling, on = list.querySelector("[aria-pressed=true]");
+    b.setAttribute("aria-expanded", true);
+    list.scrollTop = on.offsetTop - list.clientHeight / 2;
+    if (!b.closest("header")) list.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  };
+
+  // چی ڕوودەدات کاتێک شتێک لە لیستێک هەڵدەبژێردرێت
+  const filter = (k, v) => { F[k] = v; drawList(); };
+  const fight = (i, v) => { duel[i] = v; turn(() => { page.querySelectorAll(".face")[i].innerHTML = face(gameOf(v)); page.querySelector(".versus").innerHTML = versus(); }); };
+  const PICK = {
+    lang: v => { L = +v; try { localStorage.setItem("lang", LANGS[L][0]); } catch {} turn(show); },
+    best: v => { rank = v; swap(find("ranked"), ranks(5)); },
+    genre: v => filter("genre", v), mode: v => filter("mode", v), studio: v => filter("studio", v), sort: v => filter("sort", v),
+    duel0: v => fight(0, v), duel1: v => fight(1, v),
+  };
+
+  // لینک: پەڕەی نوێ لە سەرەوە دەست پێ دەکات. دوگمەی گەڕانەوە: دەتباتەوە هەمان شوێن کە لێی بوویت
+  const spots = {};
+  let link = null;
+  const go = hash => { link = {}; location.hash = hash; };
+  const heroPic = () => page.querySelector(".hero.small .over img") || page.querySelector(".hero:not(.first) > img");
+  try { history.scrollRestoration = "manual"; } catch {}
+
   document.addEventListener("click", e => {
     const b = e.target.closest("button"), a = e.target.closest("a");
     const open = b && b.matches(".open") && b.getAttribute("aria-expanded") === "false";
     shut(open && b);
-    if (open) { b.setAttribute("aria-expanded", true); b.nextElementSibling.hidden = false; }
-    if (b && b.dataset.lang) {
-      L = +b.dataset.lang;
-      try { localStorage.setItem("lang", LANGS[L][0]); } catch {}
-      show();
-      find("lang").firstChild.focus({ preventScroll: true });
+    if (open) unfold(b);
+    if (b && b.dataset.pick) {
+      const button = b.parentElement.previousElementSibling;
+      b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      button.firstChild.innerHTML = b.innerHTML;
+      if (button.ariaLabel) button.ariaLabel = button.ariaLabel.replace(/: .*/, ": " + b.textContent);
+      button.focus({ preventScroll: true });
+      PICK[b.dataset.pick](b.dataset.v);
     }
-    if (b && b.dataset.best) { rank = b.dataset.best; find("best").innerHTML = best(); find("best").querySelector(".open").focus({ preventScroll: true }); }
     if (a && a.dataset.see) Object.assign(F, { q: "", genre: "", mode: a.dataset.see, studio: "", sort: "new", free: false });
-    if (a && a.hash && a.hash === location.hash) scrollTo(0, 0);   // لینکی هەمان پەڕە: دەگەڕێتەوە سەرەوە
+    if (a && a.hash && !a.target) {
+      if (a.hash === location.hash) scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });   // لینکی هەمان پەڕە: دەگەڕێتەوە سەرەوە
+      else link = { img: a.querySelector("img") };
+    }
   });
   addEventListener("keydown", e => {
-    const b = e.key === "Escape" && document.querySelector(".open[aria-expanded=true]");
-    if (b) { shut(); b.focus(); }
+    const b = document.querySelector(".open[aria-expanded=true]"); if (!b) return;
+    if (e.key === "Escape") { shut(); b.focus(); }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];                     // بە کیبۆرد بەناو لیستەکەدا بڕۆ
+    if (step) {
+      const all = [...b.nextElementSibling.querySelectorAll("button")], at = all.indexOf(document.activeElement);
+      e.preventDefault();
+      all[at < 0 ? all.findIndex(x => x.ariaPressed === "true") : Math.max(0, Math.min(all.length - 1, at + step))].focus();
+    }
   });
 
   page.addEventListener("input", e => {
     if (e.target.id === "q") { F.q = e.target.value; if (find("list")) drawList(); }
   });
-  page.addEventListener("change", e => {
-    const { id, value, checked } = e.target;
-    if (id === "free") { F.free = checked; drawList(); }
-    if (["genre", "mode", "studio", "sort"].includes(id)) { F[id] = value; drawList(); }
-    if (id === "duel0" || id === "duel1") { duel[+id[4]] = value; show(); find(id).focus({ preventScroll: true }); }
-  });
-  page.addEventListener("submit", e => { e.preventDefault(); location.hash = "games"; });
+  page.addEventListener("change", e => { if (e.target.id === "free") filter("free", e.target.checked); });
+  page.addEventListener("submit", e => { e.preventDefault(); go("games"); });
   page.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.show) { play = false; project(+b.dataset.show); }
+    if (b.dataset.show) { play = false; b.parentElement.classList.remove("auto"); project(+b.dataset.show); }
     if (b.id === "clear") { Object.assign(F, { q: "", genre: "", mode: "", studio: "", free: false }); show(); }
-    if (b.dataset.rank) { rank = b.dataset.rank; show(); page.querySelector(`[data-rank=${rank}]`).focus({ preventScroll: true }); }
-    if (b.dataset.duel) { const id = b.dataset.duel; duel[0] = id; if (duel[1] === id) duel[1] = id === "gta-5" ? "rdr-2" : "gta-5"; location.hash = "compare"; }
+    if (b.dataset.rank) {
+      rank = b.dataset.rank;
+      b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      glide(b.parentElement);
+      swap(find("ranked"), ranks(20));
+    }
+    if (b.dataset.duel) { const id = b.dataset.duel; duel[0] = id; if (duel[1] === id) duel[1] = id === "gta-5" ? "rdr-2" : "gta-5"; go("compare"); }
   });
 
-  addEventListener("hashchange", () => { show(); scrollTo(0, 0); page.focus({ preventScroll: true }); });
+  addEventListener("hashchange", e => {
+    const old = new URL(e.oldURL).hash, way = link, y = way ? 0 : spots[location.hash] || 0;
+    link = null;
+    spots[old] = scrollY;
+    turn(() => { show(); scrollTo(0, y); page.focus({ preventScroll: true }); },
+      way ? way.img : heroPic(), way ? heroPic : () => page.querySelector(`a[href="${old}"] img`));
+  });
 
-  // هەر 8 چرکە یارییەکی تر دێتە سەرەوە، تا بەکارهێنەر خۆی یەکێک هەڵدەبژێرێت
-  let play = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // هەر 8 چرکە یارییەکی تر دێتە سەرەوە، تا بەکارهێنەر خۆی یەکێک هەڵدەبژێرێت. کاتەکە هێڵە سوورەکەی ژێر وێنەکانە
   const project = i => {
     const screen = page.querySelector(".screen"), id = SHOW[now = i];
     screen.style.backgroundImage = `url(${screen.querySelector("img").src})`;   // وێنە کۆنەکە لە پشتەوە دەمێنێتەوە
@@ -360,9 +457,10 @@
     screen.innerHTML = scene(gameOf(id));
     page.querySelectorAll("[data-show]").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   };
-  setInterval(() => {
-    if (play && !document.hidden && page.querySelector(".picks") && scrollY < 300 && !page.querySelector(".hero :focus")) project((now + 1) % SHOW.length);
-  }, 8000);
+  page.addEventListener("animationiteration", e => {
+    if (e.animationName === "run" && scrollY < 300 && !page.querySelector(".hero :focus")) project((now + 1) % SHOW.length);
+  });
 
   show();
+  document.querySelectorAll("#menu a").forEach(a => sizes.observe(a));
 }

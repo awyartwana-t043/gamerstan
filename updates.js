@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-23T15:03Z",
+"at": "2026-12-23T15:58Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -228,7 +228,7 @@ const UPDATES = {
   "valorant": [[1796133600, "VALORANT Patch Notes 13.11", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11", "13.11"], [1794319200, "VALORANT Patch Notes 13.10", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-10", "13.10"], [1793106000, "VALORANT Patch Notes 13.09", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-1309", "13.09"]],
   "minecraft": [[1797248617, "Minecraft: Bedrock Edition 26.71 Hotfix Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog", "26.71"], [1796748613, "Minecraft Java Edition - 26.4", "https://feedback.minecraft.net/hc/en-us/articles/51002078163085-Minecraft-Java-Edition-26-4", "26.4"], [1795992321, "Minecraft Dungeons II - 1.2.2.0 - The Humblers Awaken", "https://feedback.minecraft.net/hc/en-us/articles/50772984290445-Minecraft-Dungeons-II-1-2-2-0-The-Humblers-Awaken", "1.2.2.0"]]
 },
-"epic": [["Dungeon Clawler", 1797955200, 1798041600], ["Mystery Game 8 - Holiday Sale 2026", 1798041600, 1798128000]],
+"epic": [["Dungeon Clawler", 1797955200, 1798041600], ["Fortune Seller", 1798041600, 1798128000], ["Mystery Game 9 - Holiday Sale 2026", 1798128000, 1798214400]],
 "wire": [
  [
   1797984000,

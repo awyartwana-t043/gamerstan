@@ -630,6 +630,14 @@
       <p class="note">${t("checked")}: ${date(c.checked)}. ${num(own)} ${t("onThis")} <bdi>${c.name}</bdi>.</p></section>`;
   };
 
+  const about = () => `${hero("tsushima", t("aboutUs"), t("aboutLine"))}<section class="game">
+    <p class="lead">${t("aboutText")}</p>
+    <div class="person"><small>${t("founder")}</small><h2>${t("founderName")}</h2><p>${t("founderText")}</p></div>
+    <h2>${t("mission")}</h2><p class="lead">${t("missionText")}</p>
+    <h2>${t("inNumbers")}</h2><div class="figures four">${[[GAMES.length, "found"], [COMPANIES.length, "companies"], [SERIES.length, "chains"], [LANGS.length, "langCount"]].map(([n, k]) => `<div><strong><span class="n">${num(n)}</span></strong><p>${t(k)}</p></div>`).join("")}</div>
+    <h2>${t("how")}</h2><p class="lead">${t("howText")}</p>
+    <h2>${t("rights")}</h2><p class="lead">${t("art")}</p></section>`;
+
   const tga = () => {
     const to = id => id && (id.startsWith("u-") ? `#${id}` : `#g-${id}`), img = id => id ? id.replace(/^u-/, "") : "";
     return `${hero("gta-6", `<bdi>The Game Awards ${TGA_YEAR}</bdi>`, t("tgaText"))}<section class="game">${newsChips("tga")}
@@ -704,7 +712,7 @@
 
   /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
   const filmOf = hash => { const [, i, id] = hash.match(/^v-(\d+)-(.+)$/) || [], g = id && gameOf(id), w = g && (WATCH[id] || [])[i]; return w && [g, w]; };
-  const PAGES = { updates, ps: () => consolePage("ps"), xbox: () => consolePage("xbox"), tga, games, soon: soonPage, deals, mine: minePage, companies, chains, rankings, compare, articles };
+  const PAGES = { about, updates, ps: () => consolePage("ps"), xbox: () => consolePage("xbox"), tga, games, soon: soonPage, deals, mine: minePage, companies, chains, rankings, compare, articles };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
     const id = hash.slice(2), kind = hash.slice(0, 2);

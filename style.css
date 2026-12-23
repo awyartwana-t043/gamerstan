@@ -178,6 +178,11 @@ a:hover > b, a:hover > span > b, .posts a:hover h3, .line a:hover b, a:hover > h
 .sheet-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; } .sheet-head h2 { font-size: 23px; } .sheet-head button { flex: none; min-height: 44px; padding: 4px 10px; border: 0; background: none; color: var(--dim); font: 700 16px/1.5 var(--text); cursor: pointer; } #sheet h3 { margin-top: 18px; font: 400 15px/1.6 var(--text); color: var(--dim); } #sheet .button { margin-top: 18px; } #sheet .prizes { grid-template-columns: 1fr; }
 @media (min-width: 700px) { #sheet { margin: auto; border-width: 1px; border-radius: 10px; } #sheet[open] { animation-name: rise; } }
 
+/* دەربارە */
+.person { max-width: 760px; margin-top: 34px; padding: 24px 22px; border-inline-start: 4px solid var(--red); border-radius: 4px; background: var(--panel); } .person h2 { margin: 2px 0 8px; } .person p { font-size: 18px; }
+.figures.four { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
+footer .more-about { display: inline-block; padding-block: 9px; margin-bottom: 18px; text-decoration: underline; text-underline-offset: 6px; }
+
 /* لەسەر کام ئامێر */
 .devices { max-width: 800px; list-style: none; padding: 0; } .devices li { display: grid; grid-template-columns: 104px 1fr; align-items: start; gap: 12px; padding-block: 13px; border-top: 1px solid var(--line); } .devices li > b { padding-top: 5px; } .devices i { display: inline-block; margin: 0 0 6px; margin-inline-end: 8px; padding: 3px 12px; border: 1px solid var(--dim); border-radius: 4px; font: 700 15px/1.7 var(--text); } .devices small { display: block; }
 

@@ -11,6 +11,8 @@ newest posts of Xbox and PlayStation update themselves every hour (`tools/update
 - Change only the data files named here. Do not touch the design, `app.js` or `style.css`. Do not delete older items of the user.
 - Nothing new today? Then change nothing and stop.
 
+- The site is safe as it is: no scripts, pictures or fonts from other sites, no `onclick`, no keys or passwords in the repository, and nobody's e-mail or private information.
+
 ## Steps
 1. `git pull` on `main`. Run `python3 tools/update.py` (about a minute).
 2. **Patch notes** -> `patches.js`. `python3 tools/update.py --notes 8 --max=5000` prints official notes that are not explained yet, most played games first.
@@ -27,6 +29,6 @@ newest posts of Xbox and PlayStation update themselves every hour (`tools/update
    Remove a block when it is over, and set `checked` to today.
 6. `node tools/check.js` must say "all good".
 7. Commit with a short message, `git pull --rebase origin main` (if `live.js`, `updates.js` or `views.js` conflict, take the version of `main`), push to `main`.
-8. If the artifact tools are there, update the user's copy on claude.ai: `node tools/claude.js <new folder>`, compare with `list_files`, and publish only the changed files to the artifact
-   `f3c232fd-c766-4a47-a77f-64b7c1d0a04a` with `publish_files` (at most 512 files in all). It is private: say "updated", never "published".
+8. If the artifact tools are there, update the user's copy on claude.ai: `node tools/claude.js <new folder>`, compare with `list_files`, and publish only the changed files with `publish_files` to
+   the artifact named in your task (at most 512 files in all). It is private: say "updated", never "published".
 9. End with two or three sentences in Sorani for the user: what is new today, and what you could not check.

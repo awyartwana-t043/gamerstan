@@ -1,8 +1,8 @@
 /* Checks the data of the site. Run it after every change: node tools/check.js
    It prints what is wrong and ends with an error code when something is. */
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
-const files = [...fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/src="([\w-]+\.js)"/g)].map(m => m[1]).filter(f => !["app.js", "look.js"].includes(f));
-const names = ["TEXT", "GENRES", "PRIZES", "COMPANIES", "AKA", "INTRO", "MODE", "WATCH", "STARS", "SHOTS", "PC", "LIVE", "JOBS", "SPOKEN", "FIRMS", "SERIES", "LOGOS", "ARTICLES", "SOON", "UPDATES", "PATCHES", "CONSOLES", "WINNERS", "BEST"];
+const late = fs.readdirSync(root).filter(f => /^parts-/.test(f)), files = [...[...fs.readFileSync(path.join(root, "index.html"), "utf8").matchAll(/src="([\w-]+\.js)"/g)].map(m => m[1]).filter(f => !["app.js", "look.js"].includes(f)), "intro.js", "pc.js", ...late];
+const names = ["TEXT", "GENRES", "PRIZES", "COMPANIES", "AKA", "INTRO", "MODE", "WATCH", "PARTS", "STARS", "SHOTS", "PC", "LIVE", "JOBS", "SPOKEN", "FIRMS", "SERIES", "LOGOS", "ARTICLES", "SOON", "UPDATES", "PATCHES", "CONSOLES", "WINNERS", "BEST"];
 const d = new Function(files.map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n") + `;return { ${names.join(", ")} }`)();
 const games = d.COMPANIES.flatMap(c => c.games), ids = new Set(games.map(g => g.id)), soon = new Set(d.SOON.map(x => x.id)), bad = [];
 const need = (ok, text) => ok || bad.push(text), four = x => Array.isArray(x) && x.length === 4 && x.every(Boolean), same = lists => new Set(lists.map(l => l.length)).size === 1;
@@ -10,6 +10,18 @@ const img = (id, ends) => ends.every(e => fs.existsSync(path.join(root, "img", i
 const PAGES = ["deals", "ps", "xbox", "tga", "updates", "soon"], link = l => PAGES.includes(l) || ids.has(l.slice(2)) || soon.has(l.slice(2));
 
 need(ids.size === games.length, "two games have the same id");
+need(Object.keys(d.LIVE.now).length > 100 && !isNaN(new Date(d.LIVE.at)), "live.js: too few players"); need(Object.keys(d.UPDATES.list).length > 50, "updates.js: too few updates");
+for (const x of d.UPDATES.wire) need(/^https:\/\//.test(x[2]), `updates.js: link ${x[2]}`);
+for (const id in d.UPDATES.list) for (const x of d.UPDATES.list[id]) need(/^(\d+|https:\/\/.+)$/.test(x[2]), `updates.js ${id}: link ${x[2]}`);
+{ // the same word twice in text.js: the second one would win without a message
+  const keys = fs.readFileSync(path.join(root, "text.js"), "utf8").split(/^const /m).map(part => [...part.matchAll(/^  "?([\w-]+)"?: +\[/gm)].map(m => m[1]));
+  for (const list of keys) list.forEach((k, i) => need(list.indexOf(k) === i, `text.js: ${k} is there twice`));
+}
+for (const id in d.WATCH) for (const [who, lang, video, n] of d.WATCH[id]) {
+  const parts = (d.PARTS[lang] || {})[video.slice(0, 11)];
+  need(/^[\w-]{11}(&list=[\w-]+)?$/.test(video), `${id}: video of ${who}`); need(ids.has(id), `${id}: videos without a game`);
+  need(!n || parts, `${id}: parts of ${who}`); need(!parts || parts.every(p => /^[\w-]{11}$/.test(p[0])), `${id}: a part of ${who}`);
+}
 for (const g of games) {
   need(d.GENRES[g.genre], `${g.id}: genre`); need(four(d.INTRO[g.id]), `${g.id}: intro`); need(d.AKA[g.id], `${g.id}: aka`); need(d.MODE[g.id], `${g.id}: mode`);
   need(img(g.id, ["", "-s", "-p", ...Array.from({ length: d.SHOTS[g.id] || 0 }, (_, i) => `-${i + 1}`)]), `${g.id}: pictures`);
@@ -19,7 +31,7 @@ for (const g of games) {
   for (const s of d.STARS[g.id] || []) need(d.JOBS[s[1]] && (!s[3] || d.SPOKEN[s[3]]), `${g.id}: star ${s[0]}`);
 }
 for (const t of ["TEXT", "GENRES", "PRIZES"]) for (const k in d[t]) need(d[t][k].length === 4, `${t} ${k}: four languages`);
-for (const c of d.COMPANIES) need(d.FIRMS[c.id], `company ${c.id}`);
+for (const c of d.COMPANIES) need(d.FIRMS[c.id] || c.names && c.games.every(g => g.by), `company ${c.id}`);
 for (const s of d.SERIES) { need(four(s.about), `series ${s.id}: about`); for (const g of s.games) need(ids.has(g), `series ${s.id}: ${g}`); }
 
 const seen = new Set();

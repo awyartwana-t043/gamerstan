@@ -60,13 +60,16 @@ PICK = {
     'metaphor': [4, 7, 1, 2], 'sonic-frontiers': [3, 2, 4, 1], 'sonic-racing': [9, 3, 5, 8], 'yakuza-0': [7, 1, 3, 9],
     'yakuza-7': [0, 8, 2, 9], 'total-war-3': [6, 1, 3, 9], 'alien-isolation': [7, 0, 4, 6], 'ff7-remake': [0, 1, 3, 4],
     'ff16': [0, 1, 7, 9], 'ff15': [6, 8, 3, 4], 'ff10': [0, 5, 2, 4], 'kh-3': [5, 1, 4, 0], 'nier-automata': [6, 2, 1, 7],
-    'dq-11': [0, 1, 4, 6], 'dq-3': [0, 1, 2, 3],
+    'dq-11': [0, 1, 4, 6], 'dq-3': [0, 1, 2, 3], 'ark': [1, 2, 3, 4], 'first-light': [4, 3, 7, 5], 'plague-tale-1': [5, 7, 3, 9], 'space-marine-2': [1, 4, 6, 3], 'cuphead': [1, 5, 8, 9],
+    'life-is-strange': [3, 11, 6, 10], 'mk-x': [6, 2, 11, 1], 'ac-rogue': [1, 3, 4, 2], 'watch-dogs-1': [3, 4, 8, 1], 'alan-wake-1': [2, 4, 6, 5], 'civ-6': [4, 5, 3, 7], 'flight-sim': [2, 4, 8, 11],
+    'aoe-2': [11, 4, 7, 5], 'nightmares-1': [8, 2, 3, 0], 'nightmares-2': [9, 4, 11, 5], 'phasmophobia': [5, 7, 6, 1], 'outlast-2': [5, 3, 9, 4], 'granny': [5, 1, 8, 7], 'undertale': [6, 3, 2, 0],
+    'geometry-dash': [3, 1, 0, 9], 'arkham-asylum': [7, 6, 1, 3],
 }
 # Rocket League still has a page on Steam; the page of Black Ops 6 shows a newer Call of Duty, so it is left out
 APP = {'rocket-league': '252950', 'cod-bo6': '', 'uncharted-ll': ''}
 
 # Steam has no good cover for these, so a part of the wide picture is used
-COVER = {'warzone': '@.8', 'prototype': '@.55'}
+COVER = {'warzone': '@.8', 'prototype': '@.55', 'ark': '@.5', **{g: 'metacritic' for g in ('ac-revelations', 'ac-3', 'pop-sands', 'pop-warrior', 'splinter-cell', 'mk-9', 'watch-dogs-1', 'fnaf-1')}}
 
 # GTA VI is not on Steam and Metacritic only has a tiny cover: Rockstar's own screenshots, and the cover from a frame of its cover video
 # (video/frame, and the part of it to keep: left, top, right, bottom). Order: wide picture, then the screenshots
@@ -141,6 +144,33 @@ TRAILER = {
     'dream-zone': (['0VGl5Y7Clwk/1', '0VGl5Y7Clwk/2', '0VGl5Y7Clwk/3'], 'xCX5pMzyX8A/0@'),
     'keef': (['pinzMVl4Tx0/2', 'pinzMVl4Tx0/1', '-wl-XqoNys8/2', 'pinzMVl4Tx0/3'], '-wl-XqoNys8/0@'),
     'rings-of-power': (['m_iz2uxxoxY/1', 'm_iz2uxxoxY/0', 'm_iz2uxxoxY/3', '8fjTHAd2wYs/2'], 'wiki:Rings of Power.jpg'),
+    'pubg-mobile': (['uCd6tbUAy6o/2', 'uCd6tbUAy6o/1', 'uCd6tbUAy6o/3'], ''),
+    'honor-of-kings': (['dF9WPvRtKJw/3', 'dF9WPvRtKJw/1', '3S8vurb7BWM/2'], ''),
+    'genshin': (['lMdsrZ1otlA/1', 'HLUY1nICQRY/1', 'HLUY1nICQRY/3', 'lMdsrZ1otlA/2'], ''),
+    'star-rail': (['w8vPZrMFiZ4/1', 'w8vPZrMFiZ4/2', 'w8vPZrMFiZ4/3', 'jCxq-jMMsAc/2'], ''),
+    'zenless': (['iOousdE3hiE/3', 'C5WS9Ohb-fI/1', 'iOousdE3hiE/2', 'C5WS9Ohb-fI/3'], ''),
+    'clash-of-clans': (['wXjS-20nlEg/1', 'wXjS-20nlEg/2', 'XH3Xu1-cvII/2', 'XH3Xu1-cvII/1'], ''),
+    'clash-royale': (['Dgh2y5C_Xf0/1', 'HAB6OPF9EhQ/3', 'Dgh2y5C_Xf0/2'], ''),
+    'brawl-stars': (['CaryjOdYFa0/2', 'CaryjOdYFa0/3', 'Fik4Rp6S1Bs/1'], ''),
+    'roblox': (['eAvXhNlO-rA/3', 'sme76WoJ_-U/0', 'sme76WoJ_-U/2', 'eAvXhNlO-rA/2'], ''),
+    'midnight-club-3': (['FPhyhAM41K8/1', 'FPhyhAM41K8/2', 'FPhyhAM41K8/3', 'eivnVc7yWuY/1'], ''),
+    'nfs-most-wanted': (['JdkZaxGD4tY/0', 'f7PizLICibk/1', 'JdkZaxGD4tY/3', 'JdkZaxGD4tY/1'], ''),
+    'nfs-underground-2': (['M4hwG0NujpI/0', 'M4hwG0NujpI/2', 'UJ9cbWoLyuI/1'], ''),
+    'cod-bo4': (['6kqe2ICmTxc/2', '6kqe2ICmTxc/1', '6kqe2ICmTxc/0'], ''),
+    'cod-mobile': (['n4b8FRUDNZo/1', 'n4b8FRUDNZo/2', 'tv7LfFeamsc/2', 'tv7LfFeamsc/0'], ''),
+    'smb-1': (['c_b9Yn34pdI/1', 'ia8bhFoqkVE/2', 'ia8bhFoqkVE/3', 'c_b9Yn34pdI/2'], '@.5'),
+    'mario-64': (['9QwCjJ_8BQI/1', '9QwCjJ_8BQI/2', '9QwCjJ_8BQI/3', '9QwCjJ_8BQI/0'], ''),
+    'demons-souls': (['JiqGi3GMTko/3', '2TMs2E6cms4/2', 'JiqGi3GMTko/2', '2TMs2E6cms4/3'], ''),
+    'pes-6': (['YGWpVrfX5xQ/3', 'YGWpVrfX5xQ/1', 'YGWpVrfX5xQ/2'], ''),
+    'contra': (['2mWZlNOzdv8/1', '2mWZlNOzdv8/2', '2mWZlNOzdv8/3', 'k7vcUei5u2E/3'], '@.5'),
+    'tekken-3': (['VchlTdUNCJU/2', 'VchlTdUNCJU/3', 'PnvKM2Ycdu0/2', 'PnvKM2Ycdu0/1'], ''),
+    'tekken-5': (['TuPZBD_78EI/1', 'TuPZBD_78EI/2', 'TuPZBD_78EI/3', 'IpI6eLlfQzc/1'], ''),
+    'dbz-bt3': (['55KGua5iW0E/2', '55KGua5iW0E/1', 'sfbMHbFiN08/3', 'sfbMHbFiN08/2'], ''),
+    'free-fire': (['S5I_LaOmze4/1', 'oq2Rz2I11l0/2', 'oq2Rz2I11l0/3', 'S5I_LaOmze4/3'], 'oq2Rz2I11l0/0@.5'),
+    'mobile-legends': (['eArmNeKL10k/3', 'eArmNeKL10k/1', 'YudbNqq_Lm4/2', 'eArmNeKL10k/2'], ''),
+    'subway-surfers': (['fGy-x3H-nxU/2', 'fGy-x3H-nxU/3', 'fGy-x3H-nxU/1', 'fGy-x3H-nxU/0'], ''),
+    'igi': (['ZZKkvN6vDUM/3', 'ZZKkvN6vDUM/1', 'ZZKkvN6vDUM/2', '7Bn8KMdShqc/1'], ''),
+    'desert-storm': (['iEGapMXgbXo/3', 'iEGapMXgbXo/0', 'xiDu905AAik/3', 'iEGapMXgbXo/2'], ''),
     'way-of-the-warrior': (['JPsnkWqIfaU/0', 'JPsnkWqIfaU/1', '7q_xRzWTI4E/2', 'JPsnkWqIfaU/2'], 'wiki:Way of the Warrior cover.png'),
 }
 
@@ -269,7 +299,7 @@ def one(gid):
         n = 0
         if app:
             shots, cover = steam(app); order = PICK.get(gid, [0, 1, 2, 3])
-            wide = trim(picture(shots[order[0]])); cover = part(wide, COVER[gid]) if gid in COVER else picture(cover) if cover else wide
+            wide = trim(picture(shots[order[0]])); cover = whole(metacritic(slug, None)[1]) if COVER.get(gid) == 'metacritic' else part(wide, COVER[gid]) if gid in COVER else picture(cover) if cover else wide
             shots = [trim(picture(shots[i])) for i in order[1:] if i < len(shots)]
         elif gid in TRAILER: wide, cover, shots = trailer(gid)
         else: (wide, cover), shots = metacritic(slug, PICK.get(gid)), []

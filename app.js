@@ -13,7 +13,10 @@
   const comma = () => L === 3 ? ", " : "، ";
   const num = s => `<bdi dir="ltr" class="n">${s}</bdi>`;
   const big = n => num(n.toLocaleString("en-US"));
-  const name = x => `<bdi>${x.name}</bdi>`;
+  /* پاراستن: ناونیشان و لینکەکانی Steam، Xbox، PlayStation و Epic لە دەرەوە دێن، بۆیە هەرگیز وەک کۆد بەکار ناهێنرێن */
+  const safe = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const web = x => /^https:\/\//.test(x || "") ? safe(x) : "#home";
+  const name = x => x.names ? say(x.names) : `<bdi>${x.name}</bdi>`;
   // هەر یارییەک وێنەیەکی گەورە، یەکێکی بچووک (-s) و بەرگێکی (-p) هەیە
   const wide = id => `<img src="img/${id}.webp" width="1600" height="900" alt="" style="background: url(img/${id}-s.webp) 50% 25% / cover">`;   // تا گەورەکە دێت، بچووکەکە دیارە
   const pic = id => `<img src="img/${id}-s.webp" width="640" height="360" alt="" loading="lazy">`;
@@ -27,6 +30,7 @@
   // ئەگەر Steam بۆ یارییەک وەڵامی نەدابێتەوە، کاتی ژمارە کۆنەکە پیشان دەدەین
   const liveTime = (g, at = LIVE.at) => {
     const d = new Date(g && LIVE.old[g.id] || at), two = n => String(n).padStart(2, "0");
+    if (isNaN(d)) return "—";
     return `${d.getDate()} ${MONTHS[L][d.getMonth()]} ${d.getFullYear()} ${num(two(d.getHours()) + ":" + two(d.getMinutes()))}`;
   };
 
@@ -59,7 +63,7 @@
     const today = new Date().toDateString(), [n, last] = OWN[g.id] || [0, ""], first = last !== today;
     if (first) { OWN[g.id] = [n + 1, today]; store("visits", OWN); }
     if (INSIDE && location.protocol === "https:") {
-      try { fresh[g.id] = (await (await fetch(`${COUNTER}/${first ? "hit" : "get"}/${SPACE}/${g.id}`)).json()).value || 0; } catch {}
+      try { fresh[g.id] = (await (await fetch(`${COUNTER}/${first ? "hit" : "get"}/${SPACE}/${g.id}`, { signal: AbortSignal.timeout(5000), referrerPolicy: "no-referrer", credentials: "omit" })).json()).value || 0; } catch {}
     }
     const box = find("seen"); if (box && box.dataset.id === g.id) box.innerHTML = seenText(g);
   };
@@ -116,7 +120,7 @@
   const badge = c => LOGOS[c.id] ? `<svg class="badge" viewBox="${LOGOS[c.id][0]}" aria-hidden="true">${LOGOS[c.id][1]}</svg>` : "";
 
   const studios = (n, line) => `<div class="studios${line ? " row" : ""}">${COMPANIES.slice(0, n).map(c => `
-    <a href="#c-${c.id}">${pic(c.games[0].id)}<span class="firm">${badge(c)}<b>${name(c)}</b></span><small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small><small>${num(gamesOf(c).length)} ${t("found")}</small></a>`).join("")}</div>`;
+    <a href="#c-${c.id}">${pic(c.games[0].id)}<span class="firm">${badge(c)}<b>${name(c)}</b></span>${FIRMS[c.id] ? `<small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small>` : ""}<small>${num(gamesOf(c).length)} ${t("found")}</small></a>`).join("")}</div>`;
 
   // زنجیرە یارییەکان: بەشەکانی هەر زنجیرەیەک بە ڕیزی دەرچوون. ئەوەی پەڕەی هەبێت g ـی هەیە، ئەوانی تر تەنها ناو و ساڵ
   const partsOf = s => [...s.games.map(gameOf).map(g => ({ g, year: +g.date.slice(0, 4), at: +g.date.slice(0, 4) + (g.date.slice(5, 7) || 6) / 13 })),
@@ -139,7 +143,7 @@
   /* نوێکردنەوەی یارییەکان: ناونیشانەکان خۆیان لە Steam دێن (updates.js)، و گۆڕانکارییەکان لە patches.js ڕوون کراونەتەوە */
   const keyOf = link => link.replace(/\/$/, "").split("/").pop();
   const patchesOf = g => {
-    const auto = (UPDATES.list[g.id] || []).map(([at, title, link, ver]) => ({ g, at: at * 1000, title, ver, key: keyOf(link), url: /^\d+$/.test(link) ? `https://store.steampowered.com/news/app/${g.steam[0]}/view/${link}` : link, more: PATCHES[keyOf(link)] }));
+    const auto = (UPDATES.list[g.id] || []).map(([at, title, link, ver]) => ({ g, at: at * 1000, title: safe(title), ver: safe(ver), key: keyOf(link), url: /^\d+$/.test(link) ? `https://store.steampowered.com/news/app/${g.steam[0]}/view/${link}` : web(link), more: PATCHES[keyOf(link)] }));
     const own = Object.entries(PATCHES).filter(([key, p]) => p.g === g.id && !auto.some(x => x.key === key)).map(([key, p]) => ({ g, at: +midnight(p.date) + 432e5, title: "", ver: p.ver, key, url: p.url || (g.steam ? `https://store.steampowered.com/news/app/${g.steam[0]}/view/${key}` : ""), more: p }));
     return [...auto, ...own].sort((a, b) => b.at - a.at);
   };
@@ -183,8 +187,18 @@
   const hero = (id, title, text, long) => `<section class="hero${SMALL.includes(id) ? " small" : ""}${long ? " long" : ""}">${wide(id)}<div class="over">${SMALL.includes(id) ? cover(id) : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
 
   // یەکەم ڕستەی ناساندنەکە
-  const line = g => say(INTRO[g.id]).match(/^.*?[.؟?!](?=\s|$)/)?.[0] || say(INTRO[g.id]);
-  const scene = g => `${wide(g.id)}<span class="over"><b>${name(g)}</b><span>${line(g)}</span></span>`;
+  /* intro.js و pc.js گەورەن، بۆیە دوای یەکەم پیشاندان دێن (loadFile): پەڕەکە زووتر دەردەکەوێت و پاشان late() دەقەکانیان تێدەکات */
+  const intro = g => typeof INTRO === "undefined" ? "" : say(INTRO[g.id]);
+  const line = g => intro(g).match(/^.*?[.؟?!](?=\s|$)/)?.[0] || intro(g);
+  const needs = g => {
+    if (typeof PC === "undefined") return "";
+    const pc = PC[g.id], need = (label, i) => pc.min[i] && `<div><h3>${t(label)}</h3><p>${`<bdi>${pc.min[i]}</bdi>`}</p>${pc.rec ? `<p><bdi>${pc.rec[i]}</bdi></p>` : ""}</div>`;
+    return pc ? `<div class="needs"><div><h3></h3><p>${t("min")}</p>${pc.rec ? `<p>${t("rec")}</p>` : ""}</div>
+        ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(g.steam ? "noneeds" : /PC/.test(g.on) ? "notsteam" : /DOS/.test(g.on) ? "olddos" : "nopc")}</p>`;
+  };
+  const LATE = { line, intro, needs };
+  const late = () => document.querySelectorAll("[data-late]").forEach(e => { const [what, id] = e.dataset.late.split(" "), g = gameOf(id); if (g) e.innerHTML = LATE[what](g); });
+  const scene = g => `${wide(g.id)}<span class="over"><b>${name(g)}</b><span data-late="line ${g.id}">${line(g)}</span></span>`;
 
   // سەردێڕی بەشێک، لەگەڵ لینکی "هەمووی ببینە"
   const head = (title, link) => `<div class="head"><h2>${t(title)}</h2><a href="#${link}">${t("seeAll")}</a></div>`;
@@ -267,7 +281,7 @@
     if (!more) shown = STEP;
     const words = plain(F.q).split(/\s+/).filter(Boolean);
     const list = sorted(GAMES.filter(g => {
-      const text = plain(`${g.name} ${g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")} ${(WATCH[g.id] || []).map(w => (WHO[w[0]] || [w[0]]).join(" ")).join(" ")}`);
+      const text = plain(`${g.name} ${g.by || g.c.name} ${AKA[g.id]} ${GENRES[g.genre].join(" ")} ${(WATCH[g.id] || []).map(w => (WHO[w[0]] || [w[0]]).join(" ")).join(" ")}`);
       return words.every(w => text.includes(w)) && (!F.genre || g.genre === F.genre) && (!F.mode || (F.mode === "kurd" ? kurdish.includes(g) : MODE[g.id] !== (F.mode === "story" ? "multi" : "story"))) && (!F.studio || gamesOf(COMPANIES.find(c => c.id === F.studio)).includes(g)) && (!F.free || g.free);
     }), F.sort);
     swap(find("list"), list.length
@@ -306,7 +320,7 @@
   // یاریی بەخۆڕایی ئەمڕۆ لە Epic Games
   const epicNow = () => {
     const now = Date.now() / 1000, list = (UPDATES.epic || []).filter(x => x[2] > now), time = at => { const d = new Date(at * 1000); return `${date(dayOf(at * 1000)).replace(/ \d{4}$/, "")} ${num(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`)}`; };
-    return list.length ? `<div class="gift"><h2>${t("epicFree")}</h2>${list.map(([title, from, until]) => `<p><b>${/^Mystery/.test(title) ? t("mystery") : `<bdi>${title}</bdi>`}</b><small>${from <= now ? `${t("until2")} ${time(until)}` : `${t("from2")} ${time(from)}`}</small></p>`).join("")}<a href="https://store.epicgames.com/free-games" target="_blank" rel="noopener">${t("epicOpen")}</a></div>` : "";
+    return list.length ? `<div class="gift"><h2>${t("epicFree")}</h2>${list.map(([title, from, until]) => `<p><b>${/^Mystery/.test(title) ? t("mystery") : `<bdi>${safe(title)}</bdi>`}</b><small>${from <= now ? `${t("until2")} ${time(until)}` : `${t("from2")} ${time(from)}`}</small></p>`).join("")}<a href="https://store.epicgames.com/free-games" target="_blank" rel="noopener">${t("epicOpen")}</a></div>` : "";
   };
   const deals = () => {
     const list = GAMES.filter(off).sort((a, b) => off(b) - off(a) || (b.rating || 0) - (a.rating || 0)), free = sorted(GAMES.filter(g => g.free), "live");
@@ -365,6 +379,10 @@
   const age = d => { const [y, m = 1, day = 1] = d.split("-").map(Number), n = new Date(); return n.getFullYear() - y - (n < new Date(n.getFullYear(), m - 1, day)); };
 
   const company = c => {
+    const about = crumbs([["companies", t("companies")]]);
+    // کۆمەڵەی ستۆدیۆکانی تر: کۆمپانیا نییە، بۆیە تەنها یارییەکان و ناوی دروستکەرەکانیان
+    if (!FIRMS[c.id]) { const own = sorted(gamesOf(c), "rating"); return `${hero(c.games[0].id, name(c), `${num(own.length)} ${t("found")}`)}<section class="game">${about}<p class="lead">${t("othersText")}</p>
+      ${fold("games", `<div class="covers">${own.map(g => card(g, `<bdi>${g.by}</bdi>${comma()}${num(g.date.slice(0, 4))}`)).join("")}</div>`, own.length, 12)}</section>`; }
     const f = FIRMS[c.id], m = f.money, [n, when, , how] = f.staff || [];
     const word = { about: "approx", over: "over" };
     const latin = x => x && `<bdi>${x}</bdi>`;
@@ -379,7 +397,7 @@
     const own = sorted(gamesOf(c), "new");
 
     return `${hero(c.games[0].id, `${badge(c)}${name(c)}`, `${LANDS[c.land][L]}${comma()}${t("since")} ${num(f.founded.slice(0, 4))}`)}<section class="game">
-      ${crumbs([["companies", t("companies")]])}<p class="lead">${say(f.about)}</p>
+      ${about}<p class="lead">${say(f.about)}</p>
       <h2>${t("numbers")}</h2>${fold("numbers", `<div class="figures">
         ${!m ? box(t("revenue"), "—", t("norevenue")) : box(t("revenue"), `${m.over ? `${t("over")} ` : m.guess ? `${t("approx")} ` : ""}${cash(m.n, m.of, m.in)}`, care.filter(Boolean).join("<br>"), income.filter(Boolean).join("<br>"))}
         ${n ? box(t("staff"), `${how ? `${t(word[how])} ` : ""}${big(n)}`, "", `${t("asof")} ${date(when)}`) : box(t("staff"), "—", t("nostaff"))}
@@ -399,7 +417,7 @@
 
   /* لەسەر کام ئامێر بەردەستە. یاریی PS4 لەسەر PS5 کار دەکات و یاریی Xbox One لەسەر Xbox Series X|S. لە یارییەکانی Xbox 360 تەنها ئەوانەی لەم لیستەدان
      لەسەر ئامێرە نوێیەکان کار دەکەن (لیستی فەرمیی Microsoft، پشکنراو لە کانوونی یەکەمی 2026) */
-  const OLD360 = new Set(["gta-4", "max-payne-3", "bully", "cod-4", "cod-waw", "cod-mw2", "cod-bo1", "cod-mw3", "cod-bo2", "witcher-2", "half-life-2", "tf-2", "portal-1", "portal-2", "left-4-dead-2", "gears-1", "fallout-3", "fallout-nv"]);
+  const OLD360 = new Set(["gta-4", "max-payne-3", "bully", "cod-4", "cod-waw", "cod-mw2", "cod-bo1", "cod-mw3", "cod-bo2", "witcher-2", "half-life-2", "tf-2", "portal-1", "portal-2", "left-4-dead-2", "gears-1", "fallout-3", "fallout-nv", "battlefield-3", "dead-space-2", "pvz", "ac-1", "splinter-cell", "mk-9", "arkham-origins", "cod-2"]);
   const MAKERS = [["PlayStation", /^PS/, "PS"], ["Xbox", /^Xbox/, ""], ["Nintendo", /^(Switch|Wii|DS|3DS)/, ""], ["PC", /^(PC|Mac)/, ""], ["mobile", /^(Mobile|iPhone|iPad|Android)/, ""]];
   const devices = g => {
     const all = g.on.split(", "), has = x => all.includes(x), left = all.filter(x => !MAKERS.some(m => m[1].test(x)));
@@ -410,15 +428,14 @@
   };
 
   const game = g => {
-    const s = g.sales, users = s && s[1] === "users", pc = PC[g.id];
-    const need = (label, i) => pc.min[i] && `<div><h3>${t(label)}</h3><p>${`<bdi>${pc.min[i]}</bdi>`}</p>${pc.rec ? `<p><bdi>${pc.rec[i]}</bdi></p>` : ""}</div>`;
+    const s = g.sales, users = s && s[1] === "users";
     const links = [
       ...(live(g) ? [[t("players"), `https://store.steampowered.com/app/${g.steam[0]}`]] : []),
       ...(s ? [[t(users ? "audience" : "sales"), s[3]]] : []),
       ...(g.rating ? [[t("rating"), `https://www.metacritic.com/game/${g.mc}/`]] : []),
       ...g.awards.map(a => [`<bdi>${a[0]} ${a[1]}</bdi>`, awardLink(a)]),
       [t("images"), pictures(g)],
-      ...(pc ? [[t("needs"), `https://store.steampowered.com/app/${g.req || g.steam[0]}`]] : []),
+      ...((g.req || g.steam) && (typeof PC === "undefined" || PC[g.id]) ? [[t("needs"), `https://store.steampowered.com/app/${g.req || g.steam[0]}`]] : []),
     ];
     const kin = g.chain ? partsOf(g.chain).filter(x => x.g && x.g.id !== g.id).map(x => x.g) : [];   // بەشەکانی تری هەمان زنجیرە
     const more = GAMES.filter(x => x.c.id === g.c.id && x.id !== g.id && !kin.includes(x));
@@ -439,8 +456,8 @@
     const ups = patchesOf(g);
     return `${hero(g.id, name(g), `${MODES[MODE[g.id]][L]}<span class="seen" id="seen" data-id="${g.id}">${seenText(g)}</span>`)}<section class="game">
       ${crumbs([["companies", t("companies")], [`c-${g.c.id}`, name(g.c)]])}
-      <div class="intro"><div><p class="lead">${say(INTRO[g.id])}</p>${marks(g.id, ["love", "want", "played"])}<button class="button" data-duel="${g.id}">${t("vs")}</button></div>
-        <dl>${[["maker", `<a class="firm" href="#c-${g.c.id}">${badge(g.c)}${name(g.c)}</a>`], ...(g.chain ? [["chains", `<a href="#s-${g.chain.id}">${name(g.chain)}</a>`]] : []), ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", g.free ? t("free") : price(g) ? priceTag(g) : t("paid")]]
+      <div class="intro"><div><p class="lead" data-late="intro ${g.id}">${intro(g)}</p>${marks(g.id, ["love", "want", "played"])}<button class="button" data-duel="${g.id}">${t("vs")}</button></div>
+        <dl>${[["maker", g.by ? `<bdi>${g.by}</bdi>` : `<a class="firm" href="#c-${g.c.id}">${badge(g.c)}${name(g.c)}</a>`], ...(g.chain ? [["chains", `<a href="#s-${g.chain.id}">${name(g.chain)}</a>`]] : []), ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", g.free ? t("free") : price(g) ? priceTag(g) : t("paid")]]
           .map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
 
       ${watch.length ? `<h2>${t(MODE[g.id] === "multi" ? "videos" : "watch")}</h2><ul class="watch">${watch.join("")}</ul>` : ""}
@@ -463,8 +480,7 @@
 
       <h2>${t("devices")}</h2>${devices(g)}
 
-      <h2>${t("needs")}</h2>${pc ? `<div class="needs"><div><h3></h3><p>${t("min")}</p>${pc.rec ? `<p>${t("rec")}</p>` : ""}</div>
-        ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(g.steam ? "noneeds" : /PC/.test(g.on) ? "notsteam" : /DOS/.test(g.on) ? "olddos" : "nopc")}</p>`}
+      <h2>${t("needs")}</h2><div data-late="needs ${g.id}">${needs(g)}</div>
 
       ${kin.length ? `${head("sameChain", `s-${g.chain.id}`)}${fold("kin", cards(kin, "new"), kin.length, 4)}` : ""}
       ${more.length ? `<h2>${t("more")}</h2>${fold("games", cards(more, "rating"), more.length, 4)}` : ""}
@@ -525,10 +541,12 @@
     mark();
   };
 
-  const loadParts = lang => PARTS[lang] ? null : new Promise(done => { const s = document.createElement("script"); s.src = `parts-${lang}.js`; s.onload = s.onerror = done; document.head.append(s); });
+  const files = {};
+  const loadFile = file => files[file] ||= new Promise(done => { const s = document.createElement("script"); s.src = file; s.onload = done; s.onerror = () => { delete files[file]; done(); }; document.head.append(s); });
+  const loadParts = (lang, first) => loadFile(`parts-${lang}-${(first.charCodeAt(0) + first.charCodeAt(5)) & 3}.js`);
   const openFilm = async (g, w) => {
     const [, lang, id, n] = w, my = film = { g, w, first: id.slice(0, 11), i: 0, live: false, on: null };
-    if (n) await loadParts(lang);
+    if (n) await loadParts(lang, my.first);
     if (film !== my) return;                                               // لەو کاتەدا پەڕەکە گۆڕا
     const list = my.list = n && PARTS[lang] && PARTS[lang][my.first] || [[my.first, "", 0]], old = WATCHED[my.first];
     let i = old ? Math.max(0, list.findIndex(x => x[0] === old.id)) : 0;
@@ -606,7 +624,7 @@
 
   // هەواڵی فەرمیی Xbox و PlayStation، هەموو کاتژمێرێک خۆی نوێ دەبێتەوە (بە ئینگلیزی)
   const wire = who => UPDATES.wire.filter(x => !who || x[3] === who);
-  const wireList = list => fold("wire", `<ul class="wire">${list.map(([at, title, url, who]) => `<li><a href="${url}" target="_blank" rel="noopener"><b lang="en"><bdi>${title}</bdi></b><small><bdi>${who === "ps" ? "PlayStation Blog" : "Xbox Wire"}</bdi>${comma()}${ago(dayOf(at * 1000))}</small></a></li>`).join("")}</ul>`, list.length, 4);
+  const wireList = list => fold("wire", `<ul class="wire">${list.map(([at, title, url, who]) => `<li><a href="${web(url)}" target="_blank" rel="noopener"><b lang="en"><bdi>${safe(title)}</bdi></b><small><bdi>${who === "ps" ? "PlayStation Blog" : "Xbox Wire"}</bdi>${comma()}${ago(dayOf(at * 1000))}</small></a></li>`).join("")}</ul>`, list.length, 4);
   const articles = () => `<section class="paper"><h1>${t("articles")}</h1>${newsChips("articles")}${posts(NEWS)}
     <h2 class="gap">${t("official")}</h2><p class="note">${t("officialText")}</p>${wireList(wire())}</section>`;
 
@@ -764,7 +782,8 @@
     find("lang").ariaLabel = `${t("language")}: ${LANGS[L][1]}`;
     if (film) keep();
     film = null;
-    find("page").innerHTML = pageFor(hash);
+    try { find("page").innerHTML = pageFor(hash); }
+    catch (e) { console.error(e); find("page").innerHTML = `<section class="paper"><h1>${t("broken")}</h1><p class="lead">${t("brokenText")}</p><a class="button" href="#home">${t("home")}</a></section>`; }
     const v = filmOf(hash); if (v) openFilm(...v);
     const g = hash.startsWith("g-") && gameOf(hash.slice(2)); if (g) visit(g);
     if (hash === "updates") store("seenUpdates", Date.now());
@@ -786,7 +805,7 @@
       ...GAMES.map(g => ({ kind: "games", text: all([g.name], `${AKA[g.id]} ${g.chain ? g.chain.name : ""}`), first: plain(g.name), title: () => name(g), sub: () => `${name(g.c)}${comma()}${num(g.date.slice(0, 4))}`, img: g.id, to: `#g-${g.id}`, rank: (g.rating || 50) + Math.log10(live(g) + 1) * 8 })),
       ...coming().map(x => ({ kind: "soonShort", text: all([x.name, x.by]), first: plain(x.name), title: () => name(x), sub: () => when(x), img: x.id, to: `#u-${x.id}`, rank: 90 })),
       ...SERIES.map(s => ({ kind: "chains", text: all([s.name], s.games.map(id => AKA[id]).join(" ")), first: plain(s.name), title: () => name(s), sub: () => countParts(s.games.length + s.rest.length), img: poster(s).id, to: `#s-${s.id}`, rank: 85 })),
-      ...COMPANIES.map(c => ({ kind: "companies", text: all([c.name, FIRMS[c.id].full, FIRMS[c.id].studios]), first: plain(c.name), title: () => name(c), sub: () => `${num(gamesOf(c).length)} ${t("found")}`, img: c.games[0].id, to: `#c-${c.id}`, rank: 95 })),
+      ...COMPANIES.map(c => ({ kind: "companies", text: all([c.name, ...(c.names || []), ...(FIRMS[c.id] ? [FIRMS[c.id].full, FIRMS[c.id].studios] : [])]), first: plain(c.name), title: () => name(c), sub: () => `${num(gamesOf(c).length)} ${t("found")}`, img: c.games[0].id, to: `#c-${c.id}`, rank: 95 })),
       ...Object.entries(people).map(([x, p]) => ({ kind: "person", text: all(WHO[x] || [x], x), first: plain((WHO[x] || [x])[0]), title: () => `${who(x)}${tag(p.lang)}`, sub: () => `${num(p.ids.size)} ${t("found")}`, img: [...p.ids][0], q: WHO[x] ? WHO[x][3] : x, rank: 60 + p.ids.size })),
       ...[["ps", "ps plus playstation ps5 پلەیستەیشن بلايستيشن"], ["xbox", "xbox game pass گەیم پاس ئێکسبۆکس اكسبوكس قيم باس"], ["tga", "the game awards خەڵات خەلات جوائز goty"], ["updates", "update patch وەشان نوێکردنەوە نویکرن تحديث"]].map(([id, text]) => ({ kind: "articles", text: plain(text), first: plain(text).split(" ")[0], title: () => t({ ps: "psName", xbox: "xboxName", tga: "tgaName", updates: "updates" }[id]), sub: () => t(id === "updates" ? "updatesShort" : id + "Text"), img: { ps: "god-of-war", xbox: "gears-1", tga: "gta-6", updates: "cs-2" }[id], to: `#${id}`, rank: 120 })),
       ...NEWS.map(a => ({ kind: "articles", text: all(a.title), first: "", title: () => say(a.title), sub: () => a.date ? ago(a.date) : t(a.kind), img: a.img, to: `#a-${a.id}`, rank: 40 })),
@@ -814,12 +833,12 @@
     const q = find("word").value.trim(), box = find("hits");
     if (!q) {
       const old = store("asked") || [];
-      return box.innerHTML = `${old.length ? `<h2>${t("recent")}</h2><div class="chips">${old.map(x => `<button data-word="${x.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"><bdi>${x.replace(/</g, "&lt;")}</bdi></button>`).join("")}</div>` : ""}
+      return box.innerHTML = `${old.length ? `<h2>${t("recent")}</h2><div class="chips">${old.map(x => `<button data-word="${safe(x)}"><bdi>${safe(x)}</bdi></button>`).join("")}</div>` : ""}
         <h2>${t("byViews")}</h2>${mostSeen(6).map(g => hit({ to: `#g-${g.id}`, img: g.id, title: () => name(g), sub: () => SORTS.views.show(g) })).join("") || `<p class="note">${t("noVisitsYet")}</p>`}${INSIDE || !mostSeen(1).length ? "" : `<p class="note">${t("ownVisits")}</p>`}
         <h2>${t("popular")}</h2>${ranked("live").slice(0, 6).map(g => hit({ to: `#g-${g.id}`, img: g.id, title: () => name(g), sub: () => SORTS.live.show(g) })).join("")}`;
     }
     const [hits, near] = seekAll(q), kinds = [...new Set(hits.map(x => x.kind))], most = { games: 6 };
-    box.innerHTML = hits.length ? `${near ? `<p class="note">${t("closest")}</p>` : ""}${kinds.map(k => { const list = hits.filter(x => x.kind === k); return `<h2>${t(k)}</h2>${list.slice(0, most[k] || 3).map(hit).join("")}${k === "games" && list.length > 6 ? `<a class="more" href="#games" data-q="${q.replace(/"/g, "&quot;")}">${t("allHits")} <bdi>${q.replace(/</g, "&lt;")}</bdi></a>` : ""}`; }).join("")}` : `<div class="empty"><p>${t("nothing").split(". ")[0]}.</p></div>`;
+    box.innerHTML = hits.length ? `${near ? `<p class="note">${t("closest")}</p>` : ""}${kinds.map(k => { const list = hits.filter(x => x.kind === k); return `<h2>${t(k)}</h2>${list.slice(0, most[k] || 3).map(hit).join("")}${k === "games" && list.length > 6 ? `<a class="more" href="#games" data-q="${safe(q)}">${t("allHits")} <bdi>${safe(q)}</bdi></a>` : ""}`; }).join("")}` : `<div class="empty"><p>${t("nothing").split(". ")[0]}.</p></div>`;
     box.scrollTop = 0;
   };
   const askOpen = () => { find("word").value = ""; drawHits(); find("search").showModal(); find("word").focus(); document.documentElement.classList.add("still"); };
@@ -1037,4 +1056,7 @@
 
   show();
   document.querySelectorAll("#menu a").forEach(a => sizes.observe(a));
+  for (const file of ["intro.js", "pc.js"]) loadFile(file).then(late);
+  // بێ ئینتەرنێتیش دەکرێتەوە و جاری دووەم خێراترە (sw.js)
+  if (INSIDE && location.protocol === "https:" && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }

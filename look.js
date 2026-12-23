@@ -14,3 +14,13 @@ const wear = key => {
   document.querySelector("meta[name=theme-color]").content = LOOKS.find(l => l[0] === LOOK)[2][0];
 };
 try { wear(localStorage.getItem("look")); } catch { wear("main"); }
+
+/* ئەو فایلانەی خۆیان نوێ دەبنەوە: ئەگەر یەکێکیان نەهات یان تێکچوو، ماڵپەڕەکە بەبێ ئەو کار دەکات (ناوەڕۆکی ڕاستەقینە شوێنی ئەمانە دەگرێتەوە) */
+const NONE = { LIVE: { at: "", now: {}, old: {}, sold: "", price: {} }, UPDATES: { at: "", list: {}, epic: [], wire: [] }, VIEWS: { at: "", list: {} }, PATCHES: {}, SHOTS: {}, LOGOS: {} };
+for (const name in NONE) window[name] = NONE[name];
+
+/* ئەگەر هێڵەکە پچڕا و فایلێک نەهات، سەردانیکەر بە پەڕەی بەتاڵ نامێنێتەوە */
+addEventListener("load", () => {
+  const wait = document.querySelector("#page .wait");
+  if (wait) wait.outerHTML = `<section class="paper"><p class="lead">هێڵی ئینتەرنێت لاوازە و پەڕەکە تەواو نەهات.</p><p class="lead">انقطع الاتصال ولم تكتمل الصفحة.</p><p class="lead" lang="en" dir="ltr">The connection dropped before the page was ready.</p><a class="button" href="./">دووبارە هەوڵ بدەرەوە · أعد المحاولة · <bdi>Try again</bdi></a></section>`;
+});

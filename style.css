@@ -178,6 +178,9 @@ a:hover > b, a:hover > span > b, .posts a:hover h3, .line a:hover b, a:hover > h
 .sheet-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; } .sheet-head h2 { font-size: 23px; } .sheet-head button { flex: none; min-height: 44px; padding: 4px 10px; border: 0; background: none; color: var(--dim); font: 700 16px/1.5 var(--text); cursor: pointer; } #sheet h3 { margin-top: 18px; font: 400 15px/1.6 var(--text); color: var(--dim); } #sheet .button { margin-top: 18px; } #sheet .prizes { grid-template-columns: 1fr; }
 @media (min-width: 700px) { #sheet { margin: auto; border-width: 1px; border-radius: 10px; } #sheet[open] { animation-name: rise; } }
 
+/* تا ماڵپەڕەکە ئامادە دەبێت */
+.wait { min-height: 72vh; padding: 62vh 16px 0; background: linear-gradient(var(--panel), var(--bg) 70vh); } .wait i { display: block; height: 18px; margin-bottom: 14px; border-radius: 4px; background: var(--line); animation: wait 1.2s infinite alternate ease-in-out; } .wait i:nth-child(1) { width: 62%; height: 34px; } .wait i:nth-child(2) { width: 88%; } .wait i:nth-child(3) { width: 40%; } @keyframes wait { to { opacity: .35; } }
+
 /* دەربارە */
 .person { max-width: 760px; margin-top: 34px; padding: 24px 22px; border-inline-start: 4px solid var(--red); border-radius: 4px; background: var(--panel); } .person h2 { margin: 2px 0 8px; } .person p { font-size: 18px; }
 .figures.four { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
@@ -244,6 +247,7 @@ html.still { overflow: hidden; }
 .badge { flex: none; width: 52px; height: 38px; } .firm { display: flex; align-items: center; gap: 10px; }
 .studios .firm { min-height: 52px; margin-top: 6px; } .studios .firm b { margin: 0; }
 dd .badge { width: 40px; height: 26px; } .over h1:has(.badge) { display: flex; align-items: center; gap: 16px; max-width: none; } .over .badge { width: clamp(76px, 12vw, 150px); height: clamp(52px, 8vw, 100px); }
+:root[data-look=light] .badge { background: #181818; border-radius: 4px; padding: 5px 6px; }
 /* بەشەکانی زنجیرەیەک، بە ڕیزی ساڵ */
 .line { list-style: none; padding: 0; max-width: 800px; } .line :is(a, div) { display: grid; grid-template-columns: 52px 92px 1fr; align-items: center; gap: 14px; min-height: 76px; padding-block: 12px; border-top: 1px solid var(--line); }
 .line .n { font-size: 18px; font-weight: 700; } .line img { aspect-ratio: 16 / 9; border-radius: 3px; } .line b, .line small { display: block; } .line b { font-size: 17px; line-height: 1.4; }

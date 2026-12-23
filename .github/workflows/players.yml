@@ -1,25 +1,30 @@
-# هەموو کاتژمێرێک ژمارەی یاریزانان، نرخ و نوێترین وەشانی یارییەکان لە Steam دەهێنێت (live.js و updates.js)
-name: Player counts
+# ١. هەموو کاتژمێرێک ژمارەی یاریزانان، نرخ و نوێترین وەشانی یارییەکان دەهێنێت (live.js، updates.js و views.js)
+# ٢. ماڵپەڕەکە لەسەر GitHub Pages نوێ دەکاتەوە (تەنها کاتێک Pages لە ڕێکخستنەکان کرابێتەوە)
+name: Gamerstan
 
 on:
   schedule:
     - cron: "17 * * * *"     # خولەکی 17ی هەموو کاتژمێرێک
   workflow_dispatch:         # دوگمەی Run workflow، بۆ کارپێکردن بە دەست
   push:
-    paths: [".github/workflows/players.yml", "tools/update.py"]
+    branches: [main]
 
-permissions:
-  contents: write
+permissions: {}              # هیچ ڕێگەپێدانێک نییە، جگە لەوەی خوارەوە بۆ هەر بەشێک نووسراوە
 
-concurrency: players
+concurrency: gamerstan
 
 jobs:
   update:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
+      # کۆدی دەرەکی بە ژمارەی تەواوی وەشانەکەیەوە بەستراوە، بۆ ئەوەی کەس نەتوانێت لە پشتەوە بیگۆڕێت
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 tools/update.py
+      - run: node tools/check.js     # ئەگەر شتێک هەڵە بێت، لێرە دەوەستێت و ماڵپەڕەکە وەک خۆی دەمێنێتەوە
       - name: Save the numbers
         run: |
           git config user.name "github-actions[bot]"
@@ -29,3 +34,39 @@ jobs:
           git commit -m "Update numbers from Steam"
           git pull --rebase
           git push
+
+  publish:
+    needs: update
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.put.outputs.page_url }}
+    steps:
+      - name: Is GitHub Pages on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null | grep -qx workflow; then echo "on=yes" >> "$GITHUB_OUTPUT"
+          else echo "Pages is off. Settings > Pages > Source: GitHub Actions"; fi
+      - if: steps.pages.outputs.on == 'yes'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - if: steps.pages.outputs.on == 'yes'
+        run: |
+          node tools/check.js
+          mkdir _site
+          cp -r *.html *.js *.css img _site/
+      - if: steps.pages.outputs.on == 'yes'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - if: steps.pages.outputs.on == 'yes'
+        id: put
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -5,7 +5,7 @@
   try { L = Math.max(0, LANGS.findIndex(l => l[0] === localStorage.getItem("lang"))); } catch {}
 
   // دوای وشەی لاتینی نیشانەیەکی نەبینراو دادەنێین، بۆ ئەوەی ڕستەی کوردی و عەرەبی تێک نەچێت
-  const say = list => L === 3 ? list[L] : list[L].replace(/[A-Za-z](?:[\w .:'’&+|-]*\w)?/g, "$&\u200f");
+  const say = list => L === 3 ? list[L] : list[L].replace(/\p{Script=Latin}(?:[\p{Script=Latin}\d .:'’&+|-]*[\p{Script=Latin}\d])?/gu, "$&\u200f");
   const t = key => say(TEXT[key]);
   const comma = () => L === 3 ? ", " : "، ";
   const num = s => `<bdi dir="ltr" class="n">${s}</bdi>`;
@@ -63,7 +63,7 @@
   const ranked = by => sorted(GAMES.filter(g => SORTS[by].get(g) > 0 && !(by === "live" && g.id === "cod-bo6")), by);
 
   const studios = () => `<div class="studios">${COMPANIES.map(c => `
-    <a href="#c-${c.id}">${pic(c.games[0].id)}<b>${name(c)}</b><small>${LANDS[c.land][L]}${comma()}${num(c.games.length)} ${t("found")}</small></a>`).join("")}</div>`;
+    <a href="#c-${c.id}">${pic(c.games[0].id)}<b>${name(c)}</b><small>${LANDS[c.land][L]}${comma()}${num(FIRMS[c.id].founded.slice(0, 4))}</small><small>${num(c.games.length)} ${t("found")}</small></a>`).join("")}</div>`;
 
   const posts = () => `<div class="posts">${ARTICLES.map(a => `
     <a href="#a-${a.id}">${pic(a.img)}<small>${t(a.kind)}</small><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
@@ -126,10 +126,45 @@
 
   const companies = () => `<section><h1>${t("companies")}</h1>${studios()}</section>`;
 
-  const company = c => `${hero(c.games[0].id, name(c), `${LANDS[c.land][L]}${comma()}${t("since")} ${num(c.since)}`)}
-    <section>${crumbs([["companies", t("companies")]])}<div class="films">${GAMES.filter(g => g.c.id === c.id).map(g => `<a href="#g-${g.id}">${pic(g.id)}
-      <span><b>${name(g)}</b><small>${GENRES[g.genre][L]}${comma()}${num(g.date.slice(0, 4))}</small>
-        <small>${t("rating")} ${num(g.rating)}${live(g) ? `${comma()}${big(live(g))} ${t("online")}` : ""}</small></span></a>`).join("")}</div></section>`;
+  // سەرچاوەکان: [ناو، لینک]
+  const sources = list => `<h2>${t("sources")}</h2><ul class="sources">${list.map(([text, url]) => `<li>${text}: <a href="${url}" target="_blank" rel="noopener"><bdi>${new URL(url).hostname.replace("www.", "")}</bdi></a></li>`).join("")}</ul>`;
+  const box = (title, value, text) => `<div><h3>${title}</h3><strong>${value}</strong><p>${text}</p></div>`;
+
+  // پارە: 0.424 تریلیۆن دەکات بە 424 ملیار
+  const cash = (n, of, kind) => {
+    const steps = ["mn", "bn", "tn"], low = Math.abs(n) < 1 && of !== "mn";
+    return `${num(+(Math.abs(n) * (low ? 1000 : 1)).toFixed(2))} ${SCALE[low ? steps[steps.indexOf(of) - 1] : of][L]} ${MONEY[kind][L]}`;
+  };
+  const age = d => { const [y, m = 1, day = 1] = d.split("-").map(Number), n = new Date(); return n.getFullYear() - y - (n < new Date(n.getFullYear(), m - 1, day)); };
+
+  const company = c => {
+    const f = FIRMS[c.id], m = f.money, [n, when, , how] = f.staff || [];
+    const word = { about: "approx", over: "over" };
+    const latin = x => x && `<bdi>${x}</bdi>`;
+    const facts = [["fullName", latin(f.full)], ["owner", say(f.owner)], ["kind", t(f.kind)], ["market", latin(f.market)], ["born", date(f.founded)], ["founders", latin(f.by)],
+      ["boss", latin(f.boss)], ["hq", say(f.hq)], ["series", latin(f.series)], ["products", latin(f.products)], ["teams", latin(f.studios)], ["oldNames", latin(f.old)],
+      ["website", `<a href="${f.site}" target="_blank" rel="noopener"><bdi>${new URL(f.site).hostname.replace("www.", "")}</bdi></a>`]].filter(x => x[1]);
+    const income = [
+      m.who && `${t("alone")} ${t("group")} <bdi>${m.who}</bdi>`, m.guess && t("guess"), m.note && say(m.note),
+      m.usd && `${t("approx")} ${cash(m.usd, "bn", "usd")}`,
+      m.net && `${t(m.net < 0 ? "loss" : "profit")}: ${cash(m.net, m.of, m.in)}`, `${t("yearTo")} ${date(m.to)}`];
+
+    return `${hero(c.games[0].id, name(c), `${LANDS[c.land][L]}${comma()}${t("since")} ${num(f.founded.slice(0, 4))}`)}<section class="game">
+      ${crumbs([["companies", t("companies")]])}<p class="lead">${say(f.about)}</p>
+      <h2>${t("numbers")}</h2><div class="figures">
+        ${box(t("revenue"), `${m.over ? `${t("over")} ` : m.guess ? `${t("approx")} ` : ""}${cash(m.n, m.of, m.in)}`, income.filter(Boolean).join("<br>"))}
+        ${n ? box(t("staff"), `${how ? `${t(word[how])} ` : ""}${big(n)}`, `${t("asof")} ${date(when)}`) : box(t("staff"), "—", t("nostaff"))}
+        ${box(t("age"), `${num(age(f.founded))} ${t("years")}`, `${t("born")}: ${date(f.founded)}`)}
+      </div>
+      <h2>${t("facts")}</h2><dl class="facts">${facts.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <h2>${t("history")}</h2><ol class="history">${f.past.map(([y, ...text]) => `<li>${num(y)}<p>${say(text)}</p></li>`).join("")}</ol>
+      <h2>${t("itsGames")}</h2><div class="films">${GAMES.filter(g => g.c.id === c.id).map(g => `<a href="#g-${g.id}">${pic(g.id)}
+        <span><b>${name(g)}</b><small>${GENRES[g.genre][L]}${comma()}${num(g.date.slice(0, 4))}</small>
+          <small>${t("rating")} ${num(g.rating)}${live(g) ? `${comma()}${big(live(g))} ${t("online")}` : ""}</small></span></a>`).join("")}</div>
+      ${sources([[t("revenue"), m.src], ...(f.staff ? [[t("staff"), f.staff[2]]] : []), ...(f.ownerSrc ? [[t("owner"), f.ownerSrc]] : []),
+        ...(f.more || []).map(u => [t("news2"), u]), [t("general"), WIKI + f.wiki]])}
+    </section>`;
+  };
 
   const awardLink = a => a[3] || `https://thegameawards.com/${a[1] === 2026 ? "winners/game-of-the-year" : `rewind/year-${a[1]}`}`;
 
@@ -137,7 +172,6 @@
 
   const game = g => {
     const s = g.sales, users = s && s[1] === "users", pc = PC[g.id];
-    const box = (title, value, text) => `<div><h3>${title}</h3><strong>${value}</strong><p>${text}</p></div>`;
     const need = (label, i) => pc.min[i] && `<div><h3>${t(label)}</h3><p>${`<bdi>${pc.min[i]}</bdi>`}</p>${pc.rec ? `<p><bdi>${pc.rec[i]}</bdi></p>` : ""}</div>`;
     const links = [
       ...(live(g) ? [[t("players"), `https://store.steampowered.com/app/${g.steam[0]}`]] : []),
@@ -171,7 +205,7 @@
         ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(/PC/.test(g.on) ? "notsteam" : "nopc")}</p>`}
 
       ${more.length ? `<h2>${t("more")}</h2>${cards(more, "rating")}` : ""}
-      <h2>${t("sources")}</h2><ul class="sources">${links.map(([text, url]) => `<li>${text}: <a href="${url}" target="_blank" rel="noopener"><bdi>${new URL(url).hostname.replace("www.", "")}</bdi></a></li>`).join("")}</ul>
+      ${sources(links)}
     </section>`;
   };
 

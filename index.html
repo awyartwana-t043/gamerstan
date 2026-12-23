@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>گەیمەرستان</title>
+  <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology blog in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers pick a game studio, then a game, and see its players, sales, critics' score and awards with dates and sources. It also has short articles. Dark page with bright studio tiles and a drawn game controller; also called a game database or video game stats site.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- سەرەوە: ناو، مێنیو، زمان -->
+  <header>
+    <a class="logo" href="#home" data-t="brand"></a>
+    <nav>
+      <a href="#gaming" data-t="gaming"></a>
+      <a href="#articles" data-t="articles"></a>
+    </nav>
+    <select id="lang"></select>
+  </header>
+
+  <!-- app.js ناوەڕۆکی هەر پەڕەیەک لێرە دادەنێت -->
+  <main id="page" tabindex="-1"></main>
+
+  <!-- خوارەوە -->
+  <footer>
+    <h2 data-t="about"></h2>
+    <p data-t="aboutText"></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="text.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

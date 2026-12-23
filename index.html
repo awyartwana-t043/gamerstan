@@ -2,20 +2,24 @@
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>گەیمەرستان</title>
-  <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology blog in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers pick a game studio, then a game, and see its players, sales, critics' score and awards with dates and sources. It also has short articles. Dark page with bright studio tiles and a drawn game controller; also called a game database or video game stats site.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap">
+  <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology site in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers search and filter 48 games from 18 studios, read an introduction, see players, sales, critics' score, awards and PC requirements, view rankings and compare two games. Neon arcade look with cabinets and pixel-art pictures; also called a game database or video game stats site.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+25&family=Noto+Kufi+Arabic:wght@800&family=Vazirmatn:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- سەرەوە: ناو، مێنیو، زمان -->
+  <!-- سەرەوە: ناو و زمان -->
   <header>
     <a class="logo" href="#home" data-t="brand"></a>
-    <nav>
-      <a href="#gaming" data-t="gaming"></a>
-      <a href="#articles" data-t="articles"></a>
+    <!-- مێنیو: لە مۆبایل دەچێتە خوارەوە، لە شاشەی گەورە لە سەرەوەیە -->
+    <nav id="menu">
+      <a href="#games" data-icon="games"></a>
+      <a href="#companies" data-icon="companies"></a>
+      <a href="#rankings" data-icon="rankings"></a>
+      <a href="#compare" data-icon="compare"></a>
+      <a href="#articles" data-icon="articles"></a>
     </nav>
     <select id="lang"></select>
   </header>
@@ -27,10 +31,14 @@
   <footer>
     <h2 data-t="about"></h2>
     <p data-t="aboutText"></p>
+    <p data-t="art"></p>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="text.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js"></script>   <!-- کۆمپانیا و یارییەکان -->
+  <script src="live.js"></script>   <!-- ژمارەی یاریزانان لە Steam -->
+  <script src="pc.js"></script>     <!-- پێداویستیی کۆمپیوتەر -->
+  <script src="intro.js"></script>  <!-- ناساندنی یارییەکان -->
+  <script src="text.js"></script>   <!-- دەقەکان بە هەر چوار شێوەکە -->
+  <script src="app.js"></script>    <!-- کارپێکردن -->
 </body>
 </html>

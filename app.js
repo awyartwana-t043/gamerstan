@@ -11,10 +11,10 @@
   const num = s => `<bdi dir="ltr" class="n">${s}</bdi>`;
   const big = n => num(n.toLocaleString("en-US"));
   const name = x => `<bdi>${x.name}</bdi>`;
-  // هەر وێنەیەک سێ قەبارەی هەیە: پان (شاشەی سینەما)، بچووک (-s) و پۆستەر (-p)
-  const pic = id => `<img src="img/${id}-s.webp" width="560" height="235" alt="" loading="lazy">`;
-  const wide = id => `<img src="img/${id}.webp" width="1600" height="670" alt="">`;
-  const tone = id => `style="--c:${TONE[id]}"`;
+  // هەر یارییەک وێنەیەکی گەورە، یەکێکی بچووک (-s) و بەرگێکی (-p) هەیە
+  const wide = id => `<img src="img/${id}.webp" width="1600" height="900" alt="">`;
+  const pic = id => `<img src="img/${id}-s.webp" width="640" height="360" alt="" loading="lazy">`;
+  const cover = id => `<img src="img/${id}-p.webp" width="480" height="720" alt="" loading="lazy">`;
 
   // "2026-12-22" دەکات بە "22 کانوونی یەکەم 2026"
   const date = d => {
@@ -48,15 +48,13 @@
   /* ٣. پارچەکان کە لە چەند پەڕەیەکدا بەکار دێن */
   const crumbs = list => `<nav class="crumbs">${list.map(([href, text]) => `<a href="#${href}">${text}</a>`).join("")}</nav>`;
 
-  const card = (g, by = "rating") => `<a class="poster" href="#g-${g.id}" ${tone(g.id)}>
-    <img src="img/${g.id}-p.webp" width="420" height="560" alt="" loading="lazy"><span><b>${name(g)}</b><small>${SORTS[by].show(g)}</small></span></a>`;
-
-  const cards = (list, by) => `<div class="posters">${list.map(g => card(g, by)).join("")}</div>`;
+  const card = (g, by = "rating") => `<a class="cover" href="#g-${g.id}">${cover(g.id)}<b>${name(g)}</b><small>${SORTS[by].show(g)}</small></a>`;
+  const cards = (list, by) => `<div class="covers">${list.map(g => card(g, by)).join("")}</div>`;
 
   // لیستی باشترینەکان: ژمارە، وێنە، ناو، هێڵ، بەها
   const table = (list, by) => {
     const max = by === "rating" ? 100 : Math.max(...list.map(SORTS[by].get));
-    return `<ol class="scores">${list.map((g, i) => `<li><a href="#g-${g.id}" ${tone(g.id)}>
+    return `<ol class="scores">${list.map((g, i) => `<li><a href="#g-${g.id}">
       <i class="n">${i + 1}</i>${pic(g.id)}
       <span><b>${by === "live" && g.hub ? "<bdi>Call of Duty</bdi>" : name(g)}</b><span class="bar"><span style="width:${SORTS[by].get(g) / max * 100}%"></span></span></span>
       <strong>${SORTS[by].show(g)}</strong></a></li>`).join("")}</ol>`;
@@ -65,24 +63,20 @@
   const ranked = by => sorted(GAMES.filter(g => SORTS[by].get(g) > 0 && !(by === "live" && g.id === "cod-bo6")), by);
 
   const studios = () => `<div class="studios">${COMPANIES.map(c => `
-    <a href="#c-${c.id}">${pic(c.games[0].id)}<span><b>${name(c)}</b><small>${LANDS[c.land][L]}</small></span></a>`).join("")}</div>`;
-
-  // ناوی کۆمپانیاکان وەک نووسینی ژێر پۆستەری فیلم
-  const billing = () => `<p class="billing">${COMPANIES.map(c => `<a href="#c-${c.id}">${name(c)}</a>`).join(" ")}</p>`;
+    <a href="#c-${c.id}">${pic(c.games[0].id)}<b>${name(c)}</b><small>${LANDS[c.land][L]}${comma()}${num(c.games.length)} ${t("found")}</small></a>`).join("")}</div>`;
 
   const posts = () => `<div class="posts">${ARTICLES.map(a => `
-    <a href="#a-${a.id}">${pic(a.img)}<span>${t(a.kind)}</span><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
+    <a href="#a-${a.id}">${pic(a.img)}<small>${t(a.kind)}</small><h3>${say(a.title)}</h3></a>`).join("")}</div>`;
 
-  // چڵە گەڵای خەڵات، وەک ئەوەی سەر پۆستەری فیلمەکان
-  const branch = Array.from({ length: 9 }, (_, i) => {
-    const a = 2.5 + i * .27, x = 60 + 47 * Math.cos(a), y = 50 + 47 * Math.sin(a), d = a * 57.3;
-    return `<ellipse rx="8.5" ry="3" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d + 128).toFixed()}) translate(5 0)"/><ellipse rx="7" ry="2.6" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d + 52).toFixed()}) translate(5 0)"/>`;
-  }).join("");
-  const laurel = `<svg viewBox="0 0 160 100" aria-hidden="true"><g transform="rotate(-38 60 50)">${branch}</g><g transform="translate(160 0) scale(-1 1) rotate(-38 60 50)">${branch}</g></svg>`;
+  // وێنەی گەورەی سەرەوەی پەڕە، لەگەڵ ناو و دەقێکی کورت لەسەری
+  const hero = (id, title, text) => `<section class="hero${SMALL.includes(id) ? " small" : ""}">${wide(id)}<div class="over">${SMALL.includes(id) ? cover(id) : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
 
-  // یەکەم ڕستەی ناساندنەکە دەبێتە ژێرنووسی وێنەکە
+  // یەکەم ڕستەی ناساندنەکە
   const line = g => say(INTRO[g.id]).match(/^.*?[.؟?!](?=\s|$)/)?.[0] || say(INTRO[g.id]);
-  const scene = g => `${wide(g.id)}<span class="cap"><b>${name(g)}</b><span class="sub">${line(g)}</span></span>`;
+  const scene = g => `${wide(g.id)}<span class="over"><b>${name(g)}</b><span>${line(g)}</span></span>`;
+
+  // سەردێڕی بەشێک، لەگەڵ لینکی "هەمووی ببینە"
+  const head = (title, link) => `<div class="head"><h2>${t(title)}</h2><a href="#${link}">${t("seeAll")}</a></div>`;
 
   const searchBox = `<input id="q" name="q" type="search" autocomplete="off" placeholder="" aria-label="">`;
   const options = (list, now) => list.map(([v, text]) => `<option value="${v}"${v === now ? " selected" : ""}>${text}</option>`).join("");
@@ -91,21 +85,18 @@
   const F = { q: "", genre: "", studio: "", sort: "live", free: false };  // فلتەرەکانی پەڕەی یارییەکان
   let rank = "live";                                                       // جۆری ڕیزبەندی
   const duel = ["gta-5", "rdr-2"];                                         // دوو یارییەکەی بەراورد
-  const SHOW = ["rdr-2", "gta-6", "tsushima", "ac-black-flag", "elden-ring", "god-of-war", "cyberpunk-2077", "persona-5", "wow", "fc-27"];
-  let now = 0;                                                             // کام وێنە لەسەر شاشەکەیە
+  const SHOW = ["rdr-2", "tsushima", "cyberpunk-2077", "god-of-war", "battlefield-6", "elden-ring"];
+  let now = 0;                                                             // کام یاری لە سەرەوەیە
 
   /* ٥. پەڕەکان */
   const home = () => `
-    <section class="hero" ${tone(SHOW[now])}>
-      <a class="screen" href="#g-${SHOW[now]}">${scene(gameOf(SHOW[now]))}</a>
-      <div class="reel">${SHOW.map((id, i) => `<button data-show="${i}" aria-pressed="${i === now}" aria-label="${gameOf(id).name}">${pic(id)}</button>`).join("")}</div>
-    </section>
-    <section class="find"><h1>${t("tagline")}</h1><form id="find">${searchBox}<button class="ticket">${t("searchGo")}</button></form></section>
-    <section><h2>${t("top")}</h2>${table(ranked("live").slice(0, 5), "live")}
-      <p class="note">${t("steam")}${comma()}${liveTime()}</p><a class="ticket" href="#rankings">${t("rankings")}</a></section>
-    <section class="fresh"><h2>${t("fresh")}</h2>${cards(sorted(GAMES, "new").slice(0, 4), "new")}<a class="ticket" href="#games">${t("seeAll")}</a></section>
-    <section class="curtain"><h2>${t("companies")}</h2>${billing()}</section>
-    <section><h2>${t("latest")}</h2>${posts()}</section>`;
+    <section class="hero first"><a class="screen" href="#g-${SHOW[now]}">${scene(gameOf(SHOW[now]))}</a>
+      <div class="picks">${SHOW.map((id, i) => `<button data-show="${i}" aria-pressed="${i === now}" aria-label="${gameOf(id).name}">${pic(id)}</button>`).join("")}</div></section>
+    <section class="find"><h1>${t("tagline")}</h1><form id="find">${searchBox}<button class="button">${t("searchGo")}</button></form></section>
+    <section>${head("top", "rankings")}${table(ranked("live").slice(0, 5), "live")}<p class="note">${t("steam")}${comma()}${liveTime()}</p></section>
+    <section>${head("fresh", "games")}${cards(sorted(GAMES, "new").slice(0, 6), "new")}</section>
+    <section>${head("companies", "companies")}${studios()}</section>
+    <section>${head("latest", "articles")}${posts()}</section>`;
 
   const games = () => `<section><h1>${t("games")}</h1>
     <div class="filters">
@@ -130,18 +121,19 @@
     }), F.sort);
     find("list").innerHTML = list.length
       ? `<p class="note">${num(list.length)} ${t("found")}</p>${cards(list, F.sort)}`
-      : `<div class="empty"><p>${t("nothing")}</p><button id="clear" class="ticket">${t("clear")}</button></div>`;
+      : `<div class="empty"><p>${t("nothing")}</p><button id="clear" class="button">${t("clear")}</button></div>`;
   };
 
   const companies = () => `<section><h1>${t("companies")}</h1>${studios()}</section>`;
 
-  const company = c => `<section class="hero" ${tone(c.games[0].id)}><div class="screen still">${wide(c.games[0].id)}
-      <span class="cap"><h1>${name(c)}</h1><span class="sub">${LANDS[c.land][L]}. ${t("since")} ${num(c.since)}.</span></span></div></section>
-    <section>${crumbs([["companies", t("companies")]])}<div class="films">${GAMES.filter(g => g.c.id === c.id).map(g => `<a href="#g-${g.id}" ${tone(g.id)}>${pic(g.id)}
+  const company = c => `${hero(c.games[0].id, name(c), `${LANDS[c.land][L]}${comma()}${t("since")} ${num(c.since)}`)}
+    <section>${crumbs([["companies", t("companies")]])}<div class="films">${GAMES.filter(g => g.c.id === c.id).map(g => `<a href="#g-${g.id}">${pic(g.id)}
       <span><b>${name(g)}</b><small>${GENRES[g.genre][L]}${comma()}${num(g.date.slice(0, 4))}</small>
-        <small>${t("rating")} ${num(g.rating)}</small>${live(g) ? `<small>${t("players")} ${big(live(g))}</small>` : ""}</span></a>`).join("")}</div></section>`;
+        <small>${t("rating")} ${num(g.rating)}${live(g) ? `${comma()}${big(live(g))} ${t("online")}` : ""}</small></span></a>`).join("")}</div></section>`;
 
   const awardLink = a => a[3] || `https://thegameawards.com/${a[1] === 2026 ? "winners/game-of-the-year" : `rewind/year-${a[1]}`}`;
+
+  const pictures = g => SHOTS[g.id] ? `https://store.steampowered.com/app/${g.req || (g.steam || [252950])[0]}` : `https://www.metacritic.com/game/${g.mc}/`;
 
   const game = g => {
     const s = g.sales, users = s && s[1] === "users", pc = PC[g.id];
@@ -152,17 +144,18 @@
       ...(s ? [[t(users ? "audience" : "sales"), s[3]]] : []),
       [t("rating"), `https://www.metacritic.com/game/${g.mc}/`],
       ...g.awards.map(a => [`<bdi>${a[0]} ${a[1]}</bdi>`, awardLink(a)]),
+      [t("images"), pictures(g)],
       ...(pc ? [[t("needs"), `https://store.steampowered.com/app/${g.req || g.steam[0]}`]] : []),
     ];
     const more = GAMES.filter(x => x.c.id === g.c.id && x.id !== g.id);
 
-    return `<section class="hero" ${tone(g.id)}><div class="screen still">${wide(g.id)}<span class="cap"><h1>${name(g)}</h1></span></div>
-        <p class="letter">${say(INTRO[g.id])}</p></section>
-      <section class="game" ${tone(g.id)}>
+    const shots = Array.from({ length: SHOTS[g.id] }, (_, i) => `<img src="img/${g.id}-${i + 1}.webp" width="1100" height="619" alt="" loading="lazy">`);
+
+    return `${hero(g.id, name(g))}<section class="game">
       ${crumbs([["companies", t("companies")], [`c-${g.c.id}`, name(g.c)]])}
-      <dl class="credits">${[["maker", `<a href="#c-${g.c.id}">${name(g.c)}</a>`], ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", t(g.free ? "free" : "paid")]]
-          .map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      <p class="mid"><button class="ticket" data-duel="${g.id}">${t("vs")}</button></p>
+      <div class="intro"><div><p class="lead">${say(INTRO[g.id])}</p><button class="button" data-duel="${g.id}">${t("vs")}</button></div>
+        <dl>${[["maker", `<a href="#c-${g.c.id}">${name(g.c)}</a>`], ["released", date(g.date)], ["genre", GENRES[g.genre][L]], ["platforms", `<bdi>${g.on}</bdi>`], ["price", t(g.free ? "free" : "paid")]]
+          .map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
 
       <h2>${t("numbers")}</h2><div class="figures">
         ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime(g)}${g.hub ? `<br>${t("hub")}` : ""}`) : box(t("players"), "—", t("nolive"))}
@@ -170,7 +163,9 @@
         ${box(t("rating"), num(g.rating), `${t("critics")}<span class="bar"><span style="width:${g.rating}%"></span></span>`)}
       </div>
 
-      <h2>${t("awards")}</h2>${g.awards.length ? `<ul class="laurels">${g.awards.flatMap(a => a[2].map(p => `<li>${laurel}<b>${say(PRIZES[p])}</b><small><bdi>${a[0]}</bdi> ${num(a[1])}</small></li>`)).join("")}</ul>` : `<p class="lead">${t("noawards")}</p>`}
+      ${shots.length ? `<h2>${t("shots")}</h2><div class="shots">${shots.join("")}</div>` : ""}
+
+      <h2>${t("awards")}</h2>${g.awards.length ? `<ul class="prizes">${g.awards.flatMap(a => a[2].map(p => `<li><b>${say(PRIZES[p])}</b><small><bdi>${a[0]}</bdi> ${num(a[1])}</small></li>`)).join("")}</ul>` : `<p class="lead">${t("noawards")}</p>`}
 
       <h2>${t("needs")}</h2>${pc ? `<div class="needs"><div><h3></h3><p>${t("min")}</p>${pc.rec ? `<p>${t("rec")}</p>` : ""}</div>
         ${["cpu", "gpu", "ram", "disk"].map(need).filter(Boolean).join("")}</div>` : `<p class="lead">${t(/PC/.test(g.on) ? "notsteam" : "nopc")}</p>`}
@@ -187,7 +182,7 @@
 
   const compare = () => {
     const [a, b] = duel.map(gameOf);
-    const choose = (i, g) => `<div class="p${i + 1}" ${tone(g.id)}><img src="img/${g.id}-p.webp" width="420" height="560" alt=""><b>${name(g)}</b>
+    const choose = (i, g) => `<div class="p${i + 1}">${cover(g.id)}<b>${name(g)}</b>
       <select id="duel${i}" dir="ltr" aria-label="${t(i ? "p2" : "p1")}">${COMPANIES.map(c => `<optgroup label="${c.name}">${options(c.games.map(x => [x.id, x.name]), g.id)}</optgroup>`).join("")}</select></div>`;
     const row = (label, value, show) => {
       const [x, y] = [value(a), value(b)];
@@ -197,7 +192,7 @@
     const plainRow = (label, show) => row(label, () => 0, show);
     return `<section><h1>${t("compare")}</h1><p class="lead">${t("pick")}</p>
       <div class="duel">${choose(0, a)}${choose(1, b)}</div>
-      <div class="versus" style="--a:${TONE[a.id]};--b:${TONE[b.id]}">
+      <div class="versus">
         ${row("players", live, g => live(g) && big(live(g)))}
         ${row("sales", copies, g => copies(g) ? amount(g.sales) : g.free ? t("free") : "")}
         ${row("rating", g => g.rating, g => num(g.rating))}
@@ -209,8 +204,8 @@
 
   const articles = () => `<section><h1>${t("articles")}</h1>${posts()}</section>`;
 
-  const story = a => `<section class="hero" ${tone(a.img)}><div class="screen still">${wide(a.img)}<span class="cap"><h1>${say(a.title)}</h1></span></div></section>
-    <section class="story">${crumbs([["articles", t("articles")]])}${a.body[L].map(p => `<p>${say([p, p, p, p])}</p>`).join("")}${a.link ? `<a class="ticket" href="#${a.link}">${name(gameOf(a.link.slice(2)))}</a>` : ""}</section>`;
+  const story = a => `${hero(a.img, say(a.title))}
+    <section class="story">${crumbs([["articles", t("articles")]])}${a.body[L].map(p => `<p>${say([p, p, p, p])}</p>`).join("")}${a.link ? `<a class="button" href="#${a.link}">${name(gameOf(a.link.slice(2)))}</a>` : ""}</section>`;
 
   /* ٦. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
   const PAGES = { games, companies, rankings, compare, articles };
@@ -239,15 +234,15 @@
     if (find("list")) drawList();
   };
 
-  /* ٧. ئایکۆنەکانی مێنیو: کلاکێت، بۆبینەی فیلم، جام، شاشەی دوو بەش، ڕۆژنامە */
+  /* ٧. ئایکۆنەکانی مێنیو */
   const ICONS = {
-    games:     "M3 10h18v10H3zM3 8.6 20.4 4l.7 2.6L5.4 10.8zM7 13v4h10v-4z",
-    companies: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm-4.4 4.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm8.8 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM12 14.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z",
-    rankings:  "M7 3h10v2h4v3a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 12 4 4 0 0 1 3 8V5h4zM5 7v1a2 2 0 0 0 2 2V7zm14 0h-2v3a2 2 0 0 0 2-2z",
-    compare:   "M2 5h9v14H2zM13 5h9v14h-9zM15 7v10h5V7z",
-    articles:  "M4 3h16v18H4zM7 6v5h10V6zm0 7v1.6h10V13zm0 3.2v1.6h7v-1.6z",
+    games:     "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    companies: "M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3",
+    rankings:  "M5 20v-7M12 20V4M19 20v-11",
+    compare:   "M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4",
+    articles:  "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
   };
-  document.querySelectorAll("#menu a").forEach(a => a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICONS[a.dataset.icon]}"/></svg><span></span>`);
+  document.querySelectorAll("#menu a").forEach(a => a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[a.dataset.icon]}"/></svg><span></span>`);
 
   /* ٨. دەستپێکردن و گوێگرتن لە بەکارهێنەر */
   find("lang").innerHTML = LANGS.map((l, i) => `<option value="${i}">${l[1]}</option>`).join("");
@@ -279,18 +274,17 @@
 
   addEventListener("hashchange", () => { show(); scrollTo(0, 0); page.focus({ preventScroll: true }); });
 
-  // شاشەکە هەر 8 چرکە دیمەنێک دەگۆڕێت، تا بەکارهێنەر خۆی یەکێک هەڵدەبژێرێت
+  // هەر 8 چرکە یارییەکی تر دێتە سەرەوە، تا بەکارهێنەر خۆی یەکێک هەڵدەبژێرێت
   let play = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const project = i => {
-    const hero = page.querySelector(".hero"), screen = hero.querySelector(".screen"), id = SHOW[now = i];
+    const screen = page.querySelector(".screen"), id = SHOW[now = i];
     screen.style.backgroundImage = `url(${screen.querySelector("img").src})`;   // وێنە کۆنەکە لە پشتەوە دەمێنێتەوە
     screen.href = "#g-" + id;
     screen.innerHTML = scene(gameOf(id));
-    hero.style.setProperty("--c", TONE[id]);
-    hero.querySelectorAll("[data-show]").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    page.querySelectorAll("[data-show]").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   };
   setInterval(() => {
-    if (play && !document.hidden && page.querySelector(".reel") && scrollY < 300 && !page.querySelector(".hero :focus")) project((now + 1) % SHOW.length);
+    if (play && !document.hidden && page.querySelector(".picks") && scrollY < 300 && !page.querySelector(".hero :focus")) project((now + 1) % SHOW.length);
   }, 8000);
 
   show();

@@ -86,7 +86,9 @@ const TEXT = {
   rankNote: ["تەنها ئەو یارییانەی کە ژمارەی بڵاوکراوەیان هەیە.", "ب تنێ ئەو یاریێن کو ژمارا بەلاڤکری هەی.", "تظهر فقط الألعاب التي نُشر رقمها.", "Only games with a published figure are listed."],
   more:     ["یاریی تری هەمان کۆمپانیا", "یاریێن دی یێن هەمان کۆمپانیێ", "ألعاب أخرى من الشركة نفسها", "More from this studio"],
   sources:  ["سەرچاوەکان", "ژێدەر", "المصادر", "Sources"],
-  art:      ["وێنەکان بۆ ئەم سایتە کێشراون و وێنەی فەرمیی یارییەکان نین.", "وێنە بۆ ڤی سایتی هاتینە کێشان و وێنەیێن فەرمی یێن یاریان نینن.", "الرسوم أُنجزت لهذا الموقع وليست صورًا رسمية من الألعاب.", "The pictures were drawn for this site. They are not official artwork."],
+  art:      ["وێنەکان وێنەی فەرمیی یارییەکانن، موڵکی کۆمپانیاکانی خۆیانن، و لە Steam و Metacritic ـەوە وەرگیراون.", "وێنە وێنەیێن فەرمی یێن یاریانە، مولکێ کۆمپانیێن خۆنە، و ژ Steam و Metacritic هاتینە وەرگرتن.", "الصور رسمية وهي ملك للشركات المطوّرة، ومأخوذة من Steam وMetacritic.", "Pictures are official game images, owned by their companies, taken from Steam and Metacritic."],
+  images:   ["وێنەکان", "وێنە", "الصور", "Pictures"],
+  shots:    ["لەناو یارییەکەدا", "د ناڤ یاریێ دا", "لقطات من اللعبة", "In the game"],
   about:    ["دەربارە", "دەربارە", "حول الموقع", "About"],
   aboutText:["گەیمەرستان بلۆگێکە لەسەر یاری و تەکنەلۆژیا. ژمارەکان لە ڕاپۆرتی کۆمپانیاکان، Steam، Metacritic و The Game Awards ـەوە وەرگیراون، و سەرچاوەکان لە ژێر هەر یارییەک نووسراون.", "گەیمەرستان بلۆگەکە ل سەر یاری و تەکنەلۆژیایێ. ژمارە ژ ڕاپۆرتێن کۆمپانیان، Steam، Metacritic و The Game Awards هاتینە وەرگرتن، و ژێدەر ل بن هەر یاریەکێ هاتینە نڤیسین.", "غيمرستان مدونة عن الألعاب والتقنية. الأرقام من تقارير الشركات وSteam وMetacritic وThe Game Awards، والمصادر مذكورة أسفل كل لعبة.", "Gamerstan is a blog about games and technology. Numbers come from company reports, Steam, Metacritic and The Game Awards, with sources listed under every game."],
 };
@@ -157,14 +159,14 @@ const ARTICLES = [
       ["GTA VI ل The Game Awards 2026 هەشت خەلات برن، ژ وان یاریا سالێ، باشترین چیرۆک و باشترین دەرهێنان.", "ئێکانە خەلاتێ کو بۆ هاتبوو بەربژارکرن و نەبری باشترین دیزاینا هونەری بوو، کو گەهشتە The Legend of Zelda: Ocarina of Time."],
       ["فازت GTA VI بثماني جوائز في The Game Awards 2026، منها لعبة العام وأفضل سرد وأفضل إخراج.", "الجائزة الوحيدة التي ترشحت لها ولم تفز بها هي أفضل إخراج فني، وذهبت إلى The Legend of Zelda: Ocarina of Time."],
       ["GTA VI won eight prizes at The Game Awards 2026, including Game of the Year, Best Narrative and Best Game Direction.", "The one nomination it lost was Best Art Direction, which went to The Legend of Zelda: Ocarina of Time."]] },
-  { id: "what-is-fps", img: "fps", kind: "gaming",
+  { id: "what-is-fps", img: "cs-2", kind: "gaming",
     title: ["FPS چییە و بۆچی گرنگە؟", "FPS چیە و بۆچی گرنگە؟", "ما هو FPS ولماذا يهم؟", "What is FPS and why does it matter?"],
     body: [
       ["FPS ژمارەی ئەو وێنانەیە کە لە یەک چرکەدا پیشان دەدرێن. تا زیاتر بێت، جووڵەی یارییەکە نەرمتر دەبێت.", "30 وێنە بۆ یاریی چیرۆکی بەسە. بۆ یاریی خێرا وەک تەقەکردن، 60 یان زیاتر جیاوازییەکی ڕوون دروست دەکات."],
       ["FPS ژمارا وان وێنەیانە یێن د ئێک چرکەدا دهێنە نیشادان. چەند پتر بیت، لڤینا یاریێ نەرمتر دبیت.", "30 وێنە بۆ یاریێن چیرۆکی بەسن. بۆ یاریێن بلەز وەک تەقەکرنێ، 60 یان پتر جوداهیەکا ڕوون چێدکەن."],
       ["FPS هو عدد الصور المعروضة في الثانية الواحدة. كلما زاد، أصبحت حركة اللعبة أنعم.", "30 إطارًا تكفي للألعاب القصصية. أما الألعاب السريعة كألعاب التصويب، فيظهر الفرق بوضوح عند 60 أو أكثر."],
       ["FPS is the number of images shown each second. The higher it is, the smoother the game moves.", "30 is fine for story games. In fast games such as shooters, 60 or more makes a clear difference."]] },
-  { id: "ssd-or-hdd", img: "ssd", kind: "tech",
+  { id: "ssd-or-hdd", img: "spider-man-2", kind: "tech",
     title: ["SSD یان HDD: کامیان بۆ یاری باشترە؟", "SSD یان HDD: کیژک بۆ یاریێ باشترە؟", "SSD أم HDD: أيهما أفضل للألعاب؟", "SSD or HDD: which is better for games?"],
     body: [
       ["SSD زۆر خێراترە، بۆیە یاری و نەخشەکان زووتر دەکرێنەوە. HDD هەرزانترە و بۆ هەڵگرتنی فایلی زۆر باشە.", "SSD بە زۆری ژمارەی FPS زیاد ناکات، بەڵام کاتی چاوەڕوانی کەم دەکاتەوە. یارییەکان لەسەر SSD دابنێ و وێنە و فیلم لەسەر HDD."],

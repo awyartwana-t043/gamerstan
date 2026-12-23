@@ -4,6 +4,8 @@
   const INSIDE = true;                                                     // claude.ai ڕێگە بە لێدەری YouTube و ژمێرەر نادات، بۆیە tools/claude.js لەوێ دەیکات بە false
   // شتێک لەسەر ئامێری بەکارهێنەر پاشەکەوت دەکات یان دەیخوێنێتەوە
   const store = (key, value) => { try { if (value === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  const saved = key => { const x = store(key); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; };   // ئەگەر داتاکەی مۆبایلەکە تێکچووبێت، لە سەرەتاوە دەست پێ دەکات
+  const strings = x => Array.isArray(x) ? x.filter(y => typeof y === "string") : [];
   let L = 0;
   try { L = Math.max(0, LANGS.findIndex(l => l[0] === localStorage.getItem("lang"))); } catch {}
 
@@ -56,7 +58,7 @@
   /* ژمارەی سەردان: هەر کەسێک ڕۆژی یەک جار بۆ هەر یارییەک دەژمێردرێت. تەنها ناوی یارییەکە دەنێردرێت، هیچ شتێک لەسەر سەردانکەر نا.
      لە claude.ai ژمێرەری هاوبەش کار ناکات، بۆیە لەوێ تەنها سەردانەکانی خۆت دەژمێردرێن */
   const COUNTER = "https://abacus.jasoncameron.dev", SPACE = "v84a230134604374862";
-  const OWN = store("visits") || {};                                       // { یاری: [ژمارەی سەردانی خۆم، دوایین ڕۆژ] }
+  const OWN = Object.fromEntries(Object.entries(saved("visits")).filter(([, x]) => Array.isArray(x) && x[0] > 0));                                       // { یاری: [ژمارەی سەردانی خۆم، دوایین ڕۆژ] }
   const fresh = {};                                                        // ژمارەی نوێ کە ئێستا هاتووە
   const visits = g => INSIDE ? Math.max(VIEWS.list[g.id] || 0, fresh[g.id] || 0) : (OWN[g.id] || [0])[0];
   const visit = async g => {
@@ -156,7 +158,7 @@
     ${full && x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${t("fullNotes")}</a>` : ""}</article>`;
   const patchRow = x => `<a class="up" href="#p-${x.g.id}">${pic(x.g.id)}<span><small>${ago(dayOf(x.at))}${verOf(x) ? `${comma()}<bdi>${verOf(x)}</bdi>` : ""}</small><b>${name(x.g)}</b>${x.more ? `<span>${say(x.more.sum)}</span>` : `<span lang="en"><bdi>${x.title}</bdi></span>`}</span></a>`;
   // ئاگاداری: یارییەکانی لیستی من کە لە دوای دوایین سەردانت نوێ کراونەتەوە
-  const mineNew = () => { const since = store("seenUpdates") || Date.now() - 12096e5, ids = new Set([...MINE.love, ...MINE.want, ...MINE.played]); return latest().filter(x => ids.has(x.g.id) && x.at > since); };
+  const mineNew = () => { const since = +store("seenUpdates") || Date.now() - 12096e5, ids = new Set([...MINE.love, ...MINE.want, ...MINE.played]); return latest().filter(x => ids.has(x.g.id) && x.at > since); };
 
   /* یارییە داهاتووەکان */
   const exact = x => x.date.length === 10;
@@ -167,7 +169,7 @@
   const soonCard = x => `<a class="next" href="#u-${x.id}"><span class="shot">${pic(x.id)}<span class="left">${exact(x) ? left(x) : when(x)}</span></span><b>${name(x)}</b><small>${exact(x) ? `${when(x)}${comma()}` : ""}<bdi>${x.by}</bdi></small></a>`;
 
   /* لیستی من: لەسەر ئامێرەکە پاشەکەوت دەکرێت */
-  const MINE = { love: [], want: [], played: [], ...store("mine") };
+  const MINE = Object.fromEntries(["love", "want", "played"].map(k => [k, strings(saved("mine")[k])]));
   const MARKS = {
     love:   "M12 20.5 4.6 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.6.6.6-.6a4.8 4.8 0 0 1 6.8 0 4.8 4.8 0 0 1 0 6.8z",
     want:   "M12 5v14M5 12h14",
@@ -492,8 +494,7 @@
   const YT = "https://www.youtube.com";
 
   // چیت سەیر کردووە: { یەکەم ڤیدیۆی لیستەکە: { i: کام بەش, id: ڤیدیۆکەی, at: { ڤیدیۆ: چرکە، یان -1 ئەگەر تەواو بووبێت } } }
-  let WATCHED = {};
-  try { WATCHED = JSON.parse(localStorage.getItem("watched")) || {}; } catch {}
+  const WATCHED = Object.fromEntries(Object.entries(saved("watched")).filter(([, x]) => x && x.i >= 0 && typeof x.id === "string" && x.at && typeof x.at === "object"));
   const keep = () => { try { localStorage.setItem("watched", JSON.stringify(WATCHED)); } catch {} };
   const clock = s => { const two = n => String(n).padStart(2, "0"), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return num(h ? `${h}:${two(m)}:${two(Math.floor(s % 60))}` : `${m}:${two(Math.floor(s % 60))}`); };
 
@@ -730,7 +731,8 @@
 
   /* ٧. کام پەڕە پیشان بدرێت؟ لە #ـی لینکەکەوە دەیزانین */
   const filmOf = hash => { const [, i, id] = hash.match(/^v-(\d+)-(.+)$/) || [], g = id && gameOf(id), w = g && (WATCH[id] || [])[i]; return w && [g, w]; };
-  const PAGES = { about, updates, ps: () => consolePage("ps"), xbox: () => consolePage("xbox"), tga, games, soon: soonPage, deals, mine: minePage, companies, chains, rankings, compare, articles };
+  const PAGES = { __proto__: null, about, updates, ps: () => consolePage("ps"), xbox: () => consolePage("xbox"), tga, games, soon: soonPage, deals, mine: minePage, companies, chains, rankings, compare, articles };
+  const isPage = hash => { const id = hash.slice(2); return !!({ "c-": COMPANIES.some(c => c.id === id), "g-": gameOf(id), "v-": filmOf(hash), "s-": SERIES.some(x => x.id === id), "p-": gameOf(id), "u-": soonOf(id), "a-": ARTICLES.some(a => a.id === id) }[hash.slice(0, 2)] || PAGES[hash]); };
   const pageFor = hash => {
     if (PAGES[hash]) return PAGES[hash]();
     const id = hash.slice(2), kind = hash.slice(0, 2);
@@ -765,7 +767,7 @@
     document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
     if (drawn !== L) document.querySelectorAll(".logo").forEach(e => e.innerHTML = logo());
     drawn = L;
-    const at = /^(u-|soon$|deals$)/.test(hash) ? "games" : /^[cgv]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^(a-|p-|updates$|ps$|xbox$|tga$)/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
+    const at = !isPage(hash) ? "home" : /^(u-|soon$|deals$)/.test(hash) ? "games" : /^[cgv]-/.test(hash) ? "companies" : /^s-/.test(hash) ? "chains" : /^(a-|p-|updates$|ps$|xbox$|tga$)/.test(hash) ? "articles" : PAGES[hash] ? hash : "home";
     document.querySelectorAll("#menu a").forEach(a => {
       a.lastElementChild.textContent = t(a.dataset.icon);
       a.dataset.icon === at ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
@@ -832,7 +834,7 @@
   const drawHits = () => {
     const q = find("word").value.trim(), box = find("hits");
     if (!q) {
-      const old = store("asked") || [];
+      const old = strings(store("asked"));
       return box.innerHTML = `${old.length ? `<h2>${t("recent")}</h2><div class="chips">${old.map(x => `<button data-word="${safe(x)}"><bdi>${safe(x)}</bdi></button>`).join("")}</div>` : ""}
         <h2>${t("byViews")}</h2>${mostSeen(6).map(g => hit({ to: `#g-${g.id}`, img: g.id, title: () => name(g), sub: () => SORTS.views.show(g) })).join("") || `<p class="note">${t("noVisitsYet")}</p>`}${INSIDE || !mostSeen(1).length ? "" : `<p class="note">${t("ownVisits")}</p>`}
         <h2>${t("popular")}</h2>${ranked("live").slice(0, 6).map(g => hit({ to: `#g-${g.id}`, img: g.id, title: () => name(g), sub: () => SORTS.live.show(g) })).join("")}`;
@@ -864,7 +866,7 @@
     if (old) { find("word").value = old.dataset.word; drawHits(); find("word").focus(); }
     if (!a) return;
     const q = find("word").value.trim();
-    if (q) store("asked", [q, ...(store("asked") || []).filter(x => x !== q)].slice(0, 6));
+    if (q) store("asked", [q, ...strings(store("asked")).filter(x => x !== q)].slice(0, 6));
     if (a.dataset.q) { Object.assign(F, { q: a.dataset.q, genre: "", mode: "", studio: "", sort: "live", free: false }); if (location.hash === "#games") show(); }
     find("search").close();
   });
@@ -909,7 +911,7 @@
 
   // چی ڕوودەدات کاتێک شتێک لە لیستێک هەڵدەبژێردرێت
   const filter = (k, v) => { F[k] = v; drawList(); };
-  const fight = (i, v) => { duel[i] = v; turn(() => { page.querySelectorAll(".face")[i].innerHTML = face(gameOf(v)); page.querySelector(".versus").innerHTML = versus(); }); };
+  const fight = (i, v) => { duel[i] = v; turn(() => { const box = page.querySelectorAll(".face")[i]; if (!box) return; box.innerHTML = face(gameOf(v)); page.querySelector(".versus").innerHTML = versus(); }); };
   const PICK = {
     lang: v => { L = +v; try { localStorage.setItem("lang", LANGS[L][0]); } catch {} turn(show); },
     best: v => { rank = v; swap(find("ranked"), ranks(6, 3)); },
@@ -1045,6 +1047,7 @@
   // هەر 8 چرکە یارییەکی تر دێتە سەرەوە، تا بەکارهێنەر خۆی یەکێک هەڵدەبژێرێت. کاتەکە هێڵە سوورەکەی ژێر وێنەکانە
   const project = i => {
     const screen = page.querySelector(".screen"), id = SHOW[now = i];
+    if (!screen) return;
     screen.style.backgroundImage = `url(${screen.querySelector("img").src})`;   // وێنە کۆنەکە لە پشتەوە دەمێنێتەوە
     screen.href = "#g-" + id;
     screen.innerHTML = scene(gameOf(id));

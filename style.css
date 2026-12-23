@@ -159,7 +159,7 @@ a:hover > b, a:hover > span > b, .posts a:hover h3, .line a:hover b, a:hover > h
 @media (min-width: 1000px) { .row:not(.nexts) > :nth-child(n+7), .row.nexts > :nth-child(n+4) { display: none; } }
 
 /* نرخ و داشکاندن */
-.off { display: inline-block; padding: 0 7px; border-radius: 3px; background: var(--red); color: var(--on); font: 700 14px/1.7 var(--text); direction: ltr; unicode-bidi: isolate; } s { color: var(--dim); font-weight: 400; } .now { font-weight: 700; color: var(--ink); } .cover small .now { display: inline; margin: 0; font-size: 16px; } .cover small s { font-size: 14px; } .figures .off { font-size: 16px; }
+.off { display: inline-block; padding: 0 7px; border-radius: 3px; background: var(--red); background: color-mix(in srgb, var(--red) 91%, #000); color: var(--on); font: 700 14px/1.7 var(--text); direction: ltr; unicode-bidi: isolate; } s { color: var(--dim); font-weight: 400; } .now { font-weight: 700; color: var(--ink); } .cover small .now { display: inline; margin: 0; font-size: 16px; } .cover small s { font-size: 14px; } .figures .off { font-size: 16px; }
 
 /* یارییە داهاتووەکان و ڤیدیۆ نیوەچڵەکان */
 .nexts { display: grid; gap: 26px 18px; } .next { transition: scale .25s var(--soft); } .next:active { scale: .97; }
@@ -245,7 +245,7 @@ html.still { overflow: hidden; }
 .studios b { display: block; margin-top: 8px; font-size: 17px; line-height: 1.4; } .studios small { display: block; }
 /* لۆگۆ لە تەنیشت ناوەکە. هەموویان هەمان شوێنیان هەیە، بۆ ئەوەی ناوەکان ڕێک بوەستن */
 .badge { flex: none; width: 52px; height: 38px; } .firm { display: flex; align-items: center; gap: 10px; }
-.studios .firm { min-height: 52px; margin-top: 6px; } .studios .firm b { margin: 0; }
+.studios .firm { min-height: 52px; margin-top: 6px; } .studios .firm b { margin: 0; } @media (max-width: 340px) { .studios .firm { gap: 8px; } .studios .badge { width: 40px; } .studios .firm b { min-width: 0; font-size: 15px; } }
 dd .badge { width: 40px; height: 26px; } .over h1:has(.badge) { display: flex; align-items: center; gap: 16px; max-width: none; } .over .badge { width: clamp(76px, 12vw, 150px); height: clamp(52px, 8vw, 100px); }
 :root[data-look=light] .badge { background: #181818; border-radius: 4px; padding: 5px 6px; }
 /* بەشەکانی زنجیرەیەک، بە ڕیزی ساڵ */

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>گەیمەرستان</title>
-  <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology site in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers search and filter 48 games from 18 studios, read an introduction, see players, sales, critics' score, awards and PC requirements, view rankings, compare two games, and look up each company: owner, founders, headquarters, revenue, employees and history. Dark, photographic look with official game pictures and covers; also called a game database or video game stats site.">
+  <meta name="claude:search" content="Gamerstan (گەیمەرستان), a gaming and technology site in Sorani Kurdish, Badini Kurdish, Arabic and English. Readers search and filter 48 games from 18 companies; see players, sales, critics' score, awards and PC requirements; open full-game playthrough videos, many in Kurdish; find famous YouTubers and streamers of each multiplayer game; view rankings, compare two games, and look up each company's owner, revenue and history. Dark, photographic look with official game pictures; also called a game database or video game stats site.">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -15,13 +15,14 @@
     <a class="logo" href="#home" data-t="brand"></a>
     <!-- مێنیو: لە مۆبایل دەچێتە خوارەوە، لە شاشەی گەورە لە سەرەوەیە -->
     <nav id="menu">
+      <a href="#home" data-icon="home"></a>
       <a href="#games" data-icon="games"></a>
       <a href="#companies" data-icon="companies"></a>
       <a href="#rankings" data-icon="rankings"></a>
       <a href="#compare" data-icon="compare"></a>
       <a href="#articles" data-icon="articles"></a>
     </nav>
-    <select id="lang"></select>
+    <div id="lang" class="pop"></div>
   </header>
 
   <!-- app.js ناوەڕۆکی هەر پەڕەیەک لێرە دادەنێت -->
@@ -40,6 +41,7 @@
   <script src="pictures.js"></script> <!-- ژمارەی وێنەکانی هەر یارییەک -->
   <script src="pc.js"></script>     <!-- پێداویستیی کۆمپیوتەر -->
   <script src="intro.js"></script>  <!-- ناساندنی یارییەکان -->
+  <script src="watch.js"></script>  <!-- شێوازی یاری، ڤیدیۆی تەواو، یوتوبەر و ستریمەرەکان -->
   <script src="text.js"></script>   <!-- دەقەکان بە هەر چوار شێوەکە -->
   <script src="app.js"></script>    <!-- کارپێکردن -->
 </body>

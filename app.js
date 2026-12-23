@@ -18,8 +18,9 @@
     const [y, m, day] = d.split("-");
     return [day && +day, m && MONTHS[L][m - 1], y].filter(Boolean).join(" ");
   };
-  const liveTime = () => {
-    const d = new Date(LIVE.at), two = n => String(n).padStart(2, "0");
+  // ئەگەر Steam بۆ یارییەک وەڵامی نەدابێتەوە، کاتی ژمارە کۆنەکە پیشان دەدەین
+  const liveTime = g => {
+    const d = new Date(g && LIVE.old[g.id] || LIVE.at), two = n => String(n).padStart(2, "0");
     return `${d.getDate()} ${MONTHS[L][d.getMonth()]} ${d.getFullYear()} ${num(two(d.getHours()) + ":" + two(d.getMinutes()))}`;
   };
 
@@ -153,7 +154,7 @@
       <h2>${t("intro")}</h2><p class="lead">${say(INTRO[g.id])}</p>
 
       <h2>${t("numbers")}</h2><div class="boxes">
-        ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime()}${g.hub ? `<br>${t("hub")}` : ""}`) : box(t("players"), "—", t("nolive"))}
+        ${live(g) ? box(t("players"), big(live(g)), `${t("steam")}${comma()}${liveTime(g)}${g.hub ? `<br>${t("hub")}` : ""}`) : box(t("players"), "—", t("nolive"))}
         ${s ? box(t(users ? "audience" : "sales"), amount(s), `${t(s[1])}${comma()}${t("asof")} ${date(s[2])}`) : box(t("sales"), "—", t(g.free ? "freenote" : "nosales"))}
         ${box(t("rating"), num(g.rating), `${t("critics")}<span class="bar"><span style="width:${g.rating}%"></span></span>`)}
       </div>

@@ -1,5 +1,8 @@
-"""Fetches player counts and PC requirements from Steam: python3 tools/update.py  ->  live.js, pc.js"""
-import json, os, re, html, urllib.request, datetime
+"""Fetches numbers from Steam.
+python3 tools/update.py       player counts    -> live.js  (GitHub runs this every hour)
+python3 tools/update.py --pc  PC requirements  -> pc.js    (run by hand after adding a game)
+"""
+import json, os, re, sys, time, html, urllib.request, datetime
 from concurrent.futures import ThreadPoolExecutor
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -34,12 +37,36 @@ def needs(app):
         if any(row): out[name] = row
     return out
 
-with ThreadPoolExecutor(8) as pool:
-    now = dict(zip([g[0] for g in games], pool.map(lambda g: sum(players(a) for a in g[1]), games)))
-    pc = dict(zip([g[0] for g in games], pool.map(lambda g: needs(g[2]), games)))
-at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
-note = '/* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */\n'
-dump = lambda x: '{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in x.items()) + '\n}'
-open(os.path.join(root, 'live.js'), 'w', encoding='utf8').write(f'{note}const LIVE = {{ at: "{at}", now: {dump(now)} }};\n')
-open(os.path.join(root, 'pc.js'), 'w', encoding='utf8').write(f'{note}/* کارتی پرۆسێسەر، کارتی گرافیک، RAM، بۆشایی */\nconst PC = {dump(pc)};\n')
-print(at, len(now), 'games')
+def ask(job, game):
+    """Three tries. None when Steam does not answer, so one bad reply never becomes a zero on the site."""
+    for wait in (2, 6, 0):
+        try: return job(game) or None
+        except Exception as e: print(game[0], e); time.sleep(wait)
+
+def fetch(job):
+    with ThreadPoolExecutor(6) as pool:
+        return dict(zip([g[0] for g in games], pool.map(lambda g: ask(job, g), games)))
+
+def count(game):
+    each = [players(app) for app in game[1]]
+    return sum(each) if all(each) else 0
+
+def dump(x): return '{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in x.items()) + '\n}'
+def save(name, text): open(os.path.join(root, name), 'w', encoding='utf8').write('/* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */\n' + text)
+
+if '--pc' in sys.argv:
+    pc = {k: v for k, v in fetch(lambda g: needs(g[2])).items() if v}
+    if len(pc) < len(games): sys.exit(f'only {len(pc)} of {len(games)} answered, pc.js not changed')
+    save('pc.js', f'/* پرۆسێسەر، کارتی گرافیک، RAM، بۆشایی */\nconst PC = {dump(pc)};\n')
+else:
+    # live.js: at = when we asked, now = players, old = games Steam did not answer for and the time their number is from
+    try: last = json.loads(re.search(r'const LIVE = (.*);', open(os.path.join(root, 'live.js'), encoding='utf8').read(), re.S)[1])
+    except (OSError, TypeError, ValueError): last = {'at': '', 'now': {}, 'old': {}}
+    at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    now, old = {}, {}
+    for k, n in fetch(count).items():
+        if n: now[k] = n
+        elif k in last['now']: now[k] = last['now'][k]; old[k] = last['old'].get(k, last['at'])
+    if len(old) > len(games) / 2: sys.exit('Steam is not answering, live.js not changed')
+    save('live.js', f'const LIVE = {{\n"at": "{at}",\n"now": {dump(now)},\n"old": {json.dumps(old)}\n}};\n')
+    print(at, len(now), 'games,', len(old), 'kept from earlier')

@@ -1,0 +1,31 @@
+# هەموو کاتژمێرێک ژمارەی یاریزانان لە Steam دەهێنێت و live.js نوێ دەکاتەوە
+name: Player counts
+
+on:
+  schedule:
+    - cron: "17 * * * *"     # خولەکی 17ی هەموو کاتژمێرێک
+  workflow_dispatch:         # دوگمەی Run workflow، بۆ کارپێکردن بە دەست
+  push:
+    paths: [".github/workflows/players.yml", "tools/update.py"]
+
+permissions:
+  contents: write
+
+concurrency: players
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/update.py
+      - name: Save live.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live.js
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update player counts"
+          git pull --rebase
+          git push

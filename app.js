@@ -186,7 +186,7 @@
 
   const awardLink = a => a[3] || `https://thegameawards.com/${a[1] === 2026 ? "winners/game-of-the-year" : `rewind/year-${a[1]}`}`;
 
-  const pictures = g => SHOTS[g.id] ? `https://store.steampowered.com/app/${g.req || (g.steam || [252950])[0]}` : `https://www.metacritic.com/game/${g.mc}/`;
+  const pictures = g => g.art ? g.art : SHOTS[g.id] ? `https://store.steampowered.com/app/${g.req || (g.steam || [252950])[0]}` : `https://www.metacritic.com/game/${g.mc}/`;
 
   const game = g => {
     const s = g.sales, users = s && s[1] === "users", pc = PC[g.id];

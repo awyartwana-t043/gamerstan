@@ -13,6 +13,7 @@ const T2 = "https://ir.take2games.com/static-files/c4c4f7f0-6a7c-4159-b97f-089a7
 const COMPANIES = [
   { id: "rockstar", name: "Rockstar Games", land: "us", games: [
     { id: "gta-6", name: "Grand Theft Auto VI", date: "2026-11-19", on: "PS5, Xbox Series X|S", genre: "open", rating: 98, mc: "grand-theft-auto-vi",
+      art: "https://www.youtube.com/watch?v=EiQEBYDox_k",   // وێنەکانی لە ڤیدیۆ فەرمییەکانی Rockstar ـەوە وەرگیراون
       sales: [32.5, "pre", "2026-11-19", "http://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records"],
       awards: [[TGA, 2026, ["goty", "direction", "narrative", "performance", "score", "audio", "adventure", "voice"]], [TGA, 2025, ["anticipated"]], [TGA, 2024, ["anticipated"]]] },
     { id: "gta-5", name: "Grand Theft Auto V", date: "2013-09-17", on: "PS3, PS4, PS5, Xbox, PC", genre: "open", rating: 97, mc: "grand-theft-auto-v", steam: [3240220, 271590],

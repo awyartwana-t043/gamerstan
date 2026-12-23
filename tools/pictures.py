@@ -9,6 +9,7 @@ img/<id>-1.webp    screenshots (-1, -2, -3), 1100 px
 pictures.js        how many screenshots each game has, and which wide pictures are small
 
 Steam games: screenshots and cover from Steam. Other games: the pictures Metacritic publishes.
+GTA VI: frames of Rockstar's own videos on YouTube (see FILM).
 The pictures belong to the companies that made the games.
 """
 import html, io, json, os, re, sys, urllib.parse, urllib.request
@@ -33,6 +34,12 @@ PICK = {
 }
 # Rocket League still has a page on Steam; the page of Black Ops 6 shows a newer Call of Duty, so it is left out
 APP = {'rocket-league': '252950', 'cod-bo6': ''}
+
+# GTA VI is not on Steam and Metacritic only has a tiny cover, so its pictures are frames of Rockstar's videos.
+# Each one: video/frame, and the part of the frame to keep (left, top, right, bottom). Order: wide picture, then the screenshots
+FILM = {'gta-6': {'cover': ('INjHGpMRjRA/oar2', (76, 447, 1005, 1473)), 'shots': [
+    ('rz1B4B2yBZY/maxres2', (84, 41, 1216, 678)), ('_yl5ELcmugI/oar2', (110, 62, 1810, 1018)),
+    ('rz1B4B2yBZY/maxres3', (75, 41, 1206, 677)), ('_yl5ELcmugI/oar1', (110, 62, 1810, 1018))]}}
 
 games = {}
 for line in re.findall(r'\{ id: "[^"]+", name: "[^"]+", date:.*', data):
@@ -74,9 +81,19 @@ def metacritic(slug, pick):
     wide = ims[pick[0]] if pick else max(ims, key=lambda i: (min(i.width / i.height, 1.7) > 1.4, i.width))
     return wide, min(ims, key=lambda i: abs(i.width / i.height - 2 / 3))
 
+def film(gid):
+    frame = lambda f: picture(f'https://i.ytimg.com/vi/{f[0]}.jpg').crop(f[1])
+    art = frame(FILM[gid]['cover']); w, h = art.size; tall = Image.new('RGB', (w, w * 3 // 2), art.getpixel((4, h // 2)))
+    tall.paste(art, (0, (tall.height - h) // 2))     # the whole cover, its own frame colour above and below
+    wide, *shots = map(frame, FILM[gid]['shots'])
+    save(wide, gid, 84); save(crop(wide, 640, 360), gid + '-s', 78); save(tall.resize((640, 960), Image.LANCZOS), gid + '-p', 84)
+    for n, im in enumerate(shots, 1): save(crop(im, 1100, 619), f'{gid}-{n}', 78)
+    return gid, len(shots), None, False
+
 def one(gid):
     app, slug = games[gid]
     try:
+        if gid in FILM: return film(gid)
         n = 0
         if app:
             shots, cover = steam(app); order = PICK.get(gid, [0, 1, 2, 3])

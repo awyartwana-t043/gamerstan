@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-23T15:58Z",
+"at": "2026-12-23T16:59Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -226,9 +226,9 @@ const UPDATES = {
   "lies-of-p": [[1790834407, "Update Notes Version 1.14.0.0", "1845383656379956", "1.14.0.0"], [1785942029, "Update Notes Version 1.13.1.0", "1840310314339415", "1.13.1.0"], [1758780033, "Update Notes Version 1.12.0.0", "1811772772234370", "1.12.0.0"]],
   "lol": [[1796756400, "League of Legends Patch 26.24 Notes", "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes", "26.24"], [1794942000, "League of Legends Patch 26.23 Notes", "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-23-notes", "26.23"], [1793732400, "League of Legends Patch 26.22 Notes", "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-22-notes", "26.22"]],
   "valorant": [[1796133600, "VALORANT Patch Notes 13.11", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11", "13.11"], [1794319200, "VALORANT Patch Notes 13.10", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-10", "13.10"], [1793106000, "VALORANT Patch Notes 13.09", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-1309", "13.09"]],
-  "minecraft": [[1797248617, "Minecraft: Bedrock Edition 26.71 Hotfix Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog", "26.71"], [1796748613, "Minecraft Java Edition - 26.4", "https://feedback.minecraft.net/hc/en-us/articles/51002078163085-Minecraft-Java-Edition-26-4", "26.4"], [1795992321, "Minecraft Dungeons II - 1.2.2.0 - The Humblers Awaken", "https://feedback.minecraft.net/hc/en-us/articles/50772984290445-Minecraft-Dungeons-II-1-2-2-0-The-Humblers-Awaken", "1.2.2.0"]]
+  "minecraft": [[1798043100, "Minecraft Dungeons - 1.17.3 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51397591475469-Minecraft-Dungeons-1-17-3-Changelog", "1.17.3"], [1797980123, "Minecraft Dungeons - 1.17.2 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51380959204365-Minecraft-Dungeons-1-17-2-Changelog", "1.17.2"], [1797248617, "Minecraft: Bedrock Edition 26.71 Hotfix Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog", "26.71"]]
 },
-"epic": [["Dungeon Clawler", 1797955200, 1798041600], ["Fortune Seller", 1798041600, 1798128000], ["Mystery Game 9 - Holiday Sale 2026", 1798128000, 1798214400]],
+"epic": [["Fortune Seller", 1798041600, 1798128000], ["Mystery Game 9 - Holiday Sale 2026", 1798128000, 1798214400]],
 "wire": [
  [
   1797984000,

@@ -1,4 +1,4 @@
-# هەموو کاتژمێرێک ژمارەی یاریزانان لە Steam دەهێنێت و live.js نوێ دەکاتەوە
+# هەموو کاتژمێرێک ژمارەی یاریزانان، نرخ و نوێترین وەشانی یارییەکان لە Steam دەهێنێت (live.js و updates.js)
 name: Player counts
 
 on:
@@ -16,16 +16,16 @@ concurrency: players
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: python3 tools/update.py
-      - name: Save live.js
+      - name: Save the numbers
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add live.js
+          git add live.js updates.js views.js
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update player counts"
+          git commit -m "Update numbers from Steam"
           git pull --rebase
           git push

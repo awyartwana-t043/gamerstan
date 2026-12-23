@@ -2,6 +2,7 @@
 python3 tools/pictures.py            all games
 python3 tools/pictures.py id id ...  only these games
 python3 tools/pictures.py --soon     games that are not out yet and pictures for the news (wide and small only)
+python3 tools/pictures.py --soon id id ...
 
 img/<id>.webp      wide picture, 1600 px
 img/<id>-s.webp    small picture, 640x360
@@ -67,11 +68,9 @@ APP = {'rocket-league': '252950', 'cod-bo6': '', 'uncharted-ll': ''}
 # Steam has no good cover for these, so a part of the wide picture is used
 COVER = {'warzone': '@.8', 'prototype': '@.55'}
 
-# GTA VI is not on Steam and Metacritic only has a tiny cover, so its pictures are frames of Rockstar's videos.
-# Each one: video/frame, and the part of the frame to keep (left, top, right, bottom). Order: wide picture, then the screenshots
-FILM = {'gta-6': {'cover': ('INjHGpMRjRA/oar2', (76, 447, 1005, 1473)), 'shots': [
-    ('rz1B4B2yBZY/maxres2', (84, 41, 1216, 678)), ('_yl5ELcmugI/oar2', (110, 62, 1810, 1018)),
-    ('rz1B4B2yBZY/maxres3', (75, 41, 1206, 677)), ('_yl5ELcmugI/oar1', (110, 62, 1810, 1018))]}}
+# GTA VI is not on Steam and Metacritic only has a tiny cover: Rockstar's own screenshots, and the cover from a frame of its cover video
+# (video/frame, and the part of it to keep: left, top, right, bottom). Order: wide picture, then the screenshots
+FILM = {'gta-6': {'cover': ('INjHGpMRjRA/oar2', (76, 447, 1005, 1473)), 'shots': ['Jason_and_Lucia_09', 'Jason_and_Lucia_03', 'Vice_City_01', 'Leonida_Keys_01']}}
 
 # Games without a page on Steam: frames of their official trailers. video/0 is the picture of the video, /1 /2 /3 are frames.
 # First the wide picture ('' = the one on Metacritic) and the screenshots, then the cover: '' = Metacritic, frame@.5 = which part
@@ -145,12 +144,19 @@ TRAILER = {
     'way-of-the-warrior': (['JPsnkWqIfaU/0', 'JPsnkWqIfaU/1', '7q_xRzWTI4E/2', 'JPsnkWqIfaU/2'], 'wiki:Way of the Warrior cover.png'),
 }
 
-# Not out yet, and news: screenshot number on Steam, or video/frame on YouTube
+# Not out yet: screenshot number on Steam, or video/frame on YouTube.
+# n-<news>: the picture of a news item. It must fit the news and not be a picture that is already on the site. Also possible: an address, or rockstar:<name>
 SOON = {'stranger-heaven': (4260840, 7), 'metro-2039': (2590240, 0), 'tomb-raider': (3558670, 3), 'persona-4r': (2963950, 0), 'fable': (2769570, 0),
     'state-of-decay-3': (1340720, 0), 'exodus': (3230960, 5), 'ff7-revelation': (4354570, 4), 'lords-2': (4767480, 2), 're-veronica': (4824610, 0),
     'ac-vigil': (4413800, 7), 'judas': (388860, 0), 'clockwork': (2439280, 3), 'ill': (1757350, 7), 'witcher-4': (5660540, 5), 'bioshock': (4029400, 0),
     'it-takes-2': (4377440, 0), 'metroid-ravenous': 'ku-vSTDNsT8/3', 'kirby': 'tUp_l5taUeY/2', 'injustice-3': 'pmnSKYhV1FI/1', 'gow-laufey': 'wtjGNj3tBtg/3',
-    'kh-4': 'FBlKkt0Vj3Y/1', 'zelda-film': 'nij2SeF120M/0#.055,.2,.87,1'}
+    'kh-4': 'FBlKkt0Vj3Y/1', 'duskbloods': 'qZuKlmlkROI/3', 'spyro-realm': '3gd_HdcQMy4/3', 'mega-man': 'AUZSv1OItPs/3', 'simpsons': (4231510, 0), 'zelda-film': 'nij2SeF120M/0#.055,.2,.87,1',
+    'n-echoes-of-spencer': 'https://blog.playstation.com/tachyon/2026/12/fd718e7091015c057881ec46f667e4a5716a9f5d.jpg', 'n-ps-store-holiday': 'https://blog.playstation.com/tachyon/2026/12/2904252e693686c4f5ab057f30bdda953868274b-scaled.jpg#0,0,1,.72',
+    'n-steam-winter-2026': 'https://shared.akamai.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg',
+    'n-halo-warcraft-screen': (1240440, 2), 'n-bethesda-game-pass': (2721670, 0), 'n-metroid-direct': 'ku-vSTDNsT8/0', 'n-duskbloods-date': 'qZuKlmlkROI/1', 'n-spyro-open-world': '3gd_HdcQMy4/2',
+    'n-simpsons-returns': (4231510, 3), 'n-gpu-prices': (621060, 2), 'n-epic-free-2026': (2356780, 3), 'n-ps-plus-january': (1196590, 6), 'n-witcher-4-2028': (5660540, 4), 'n-gow-laufey-date': 'wtjGNj3tBtg/2',
+    'n-bioshock-remake': (4029400, 5), 'n-armored-core-vigil': (4413800, 8), 'n-it-takes-another-two': (4377440, 4), 'n-gta-6-goty': 'ZZ_xCGV4sYg/0', 'n-gta-6-first-day': 'rockstar:Jason_and_Lucia_02',
+    'n-what-is-fps': (730, 4), 'n-ssd-or-hdd': (621060, 5)}
 
 games = {}
 for line in re.findall(r'\{ id: "[^"]+", name: "[^"]+", date:.*', data):
@@ -211,12 +217,18 @@ def metacritic(slug, pick):
     wide = ims[pick[0]] if pick else max(ims, key=lambda i: (min(i.width / i.height, 1.7) > 1.4, i.width))
     return wide, min(ims, key=lambda i: abs(i.width / i.height - 2 / 3))
 
+def rockstar(name):
+    global page6
+    if not page6: page6 = get('https://www.rockstargames.com/VI/media/screenshots').decode('utf8', 'replace')
+    return picture('https://www.rockstargames.com' + re.search(rf'/VI/_next/static/media/{name}\.[^" )(\\\\]+\.jpg', page6)[0])
+page6 = ''
+
 def film(gid):
     frame = lambda f: picture(f'https://i.ytimg.com/vi/{f[0]}.jpg').crop(f[1])
     art = frame(FILM[gid]['cover']); w, h = art.size; tall = Image.new('RGB', (w, w * 3 // 2), art.getpixel((4, h // 2)))
     tall.paste(art, (0, (tall.height - h) // 2))     # the whole cover, its own frame colour above and below
-    wide, *shots = map(frame, FILM[gid]['shots'])
-    save(wide, gid, 84); save(crop(wide, 640, 360), gid + '-s', 78); save(tall.resize((640, 960), Image.LANCZOS), gid + '-p', 84)
+    wide, *shots = map(rockstar, FILM[gid]['shots'])
+    save(crop(wide, 1600, 900), gid, 82); save(crop(wide, 640, 360), gid + '-s', 78); save(tall.resize((640, 960), Image.LANCZOS), gid + '-p', 84)
     for n, im in enumerate(shots, 1): save(crop(im, 1100, 619), f'{gid}-{n}', 78)
     return gid, len(shots), None, False
 
@@ -233,8 +245,12 @@ def frame(f):
     if box: l, t, r, b = map(float, box.split(',')); im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
     return trim(im)
 
+def part_of(url):
+    url, _, box = url.partition('#'); im = picture(url); l, t, r, b = map(float, (box or '0,0,1,1').split(','))
+    return im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
+
 def soon(gid):
-    at = SOON[gid]; im = frame(at) if isinstance(at, str) else trim(picture(steam(at[0])[0][at[1]]))
+    at = SOON[gid]; im = part_of(at) if str(at)[:6] == 'https:' else rockstar(at[9:]) if str(at)[:9] == 'rockstar:' else frame(at) if isinstance(at, str) else trim(picture(steam(at[0])[0][at[1]]))
     save(crop(im, 1600, 900), gid, 74); save(crop(im, 640, 360), gid + '-s', 72); return gid, im.size
 
 def trailer(gid):

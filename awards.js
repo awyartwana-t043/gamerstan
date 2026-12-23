@@ -1,0 +1,35 @@
+/* The Game Awards. WINNERS: [بەش (ناوێک لە PRIZES یان چوار زمان)، براوە، دروستکەر، ژمارەی یارییەکە لەم سایتەدا، پاڵێوراوەکانی تر]
+   BEST: یاریی ساڵی هەر ساڵێک. سەرچاوە: thegameawards.com                                                             */
+const TGA_YEAR = 2026;
+const WINNERS = [
+  ["goty", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "007 First Light, Control Resonant, Phantom Blade Zero, Resident Evil Requiem, The Legend of Zelda: Ocarina of Time"],
+  ["direction", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "Control Resonant, Phantom Blade Zero, Pragmata, Resident Evil Requiem"],
+  ["narrative", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "007 First Light, Control Resonant, Resident Evil Requiem, The Blood of Dawnwalker"],
+  ["art", "The Legend of Zelda: Ocarina of Time", "Nintendo", "zelda-oot", "Control Resonant, Grand Theft Auto VI, Mouse: P.I. For Hire, Phantom Blade Zero"],
+  ["score", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "Ace Combat 8: Wings of Theve, Mixtape, Phantom Blade Zero, The Legend of Zelda: Ocarina of Time"],
+  ["audio", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "Ace Combat 8: Wings of Theve, Control Resonant, Resident Evil Requiem, Star Wars: Galactic Racer"],
+  ["performance", "Manni L. Perez", "Grand Theft Auto VI", "gta-6", "Angela Sant'Albano, Liam McIntyre, Patrick Gibson, Rahul Kohli"],
+  ["adventure", "Grand Theft Auto VI", "Rockstar Games", "gta-6", "007 First Light, Control Resonant, Pragmata, Resident Evil Requiem, The Legend of Zelda: Ocarina of Time"],
+  ["bestaction", "Phantom Blade Zero", "S-GAME", "", "Ace Combat 8: Wings of Theve, Gears of War: E-Day, Onimusha: Way of the Sword, Saros"],
+  ["rpg", "The Blood of Dawnwalker", "Rebel Wolves", "", "Final Fantasy Resonance, Fire Emblem: Fortune's Weave, Monster Hunter Stories 3, Trails in the Sky 2nd Chapter"],
+  ["fighting", "Marvel Tōkon: Fighting Souls", "Arc System Works", "", "2XKO, Avatar Legends: The Fighting Game, Invincible VS, My Hero Academia: All's Justice"],
+  ["family", "Pokémon Pokopia", "Game Freak, Nintendo", "pokopia", "Big Walk, Lego Batman: Legacy of the Dark Knight, Nintendo Switch Sports Resort, Yoshi and the Mysterious Book"],
+  ["sim", "Pokémon Pokopia", "Game Freak, Nintendo", "pokopia", "Mewgenics, Planet Zoo 2, Slay the Spire 2, Star Wars Zero Company"],
+  ["sports", "Star Wars: Galactic Racer", "Fuse Games", "", "EA Sports FC 27, Forza Horizon 6, Nintendo Switch Sports Resort, Screamer"],
+  ["multi", "Big Walk", "House House", "", "Call of Duty: Modern Warfare 4, Gears of War: E-Day, Marathon, Meccha Chameleon, Orbitals"],
+  ["ongoing", "The Witcher 3: Wild Hunt", "CD Projekt Red", "witcher-3", "ARC Raiders, Final Fantasy XIV, Fortnite, No Man's Sky"],
+  ["community", "Crimson Desert", "Pearl Abyss", "", "Helldivers 2, No Man's Sky, The Witcher 3: Wild Hunt, Warframe"],
+  ["indie", "Mina the Hollower", "Yacht Club Games", "", "Big Walk, Cairn, Denshattack!, Mewgenics"],
+  [["باشترین یەکەم یاریی سەربەخۆ", "باشترین ئێکەم یاریا سەربەخۆ", "أفضل لعبة مستقلة أولى", "Best Debut Indie Game"], "Orbitals", "Shapefarm", "", "Dressmaker, Esoteric Ebb, Replaced, Silver Pines"],
+  ["mobile", "Where Winds Meet", "Everstone Studio", "", "Arknights: Endfield, Monster Hunter Outlanders, Neverness to Everness, Pokémon Champions"],
+  ["vr", "Little Nightmares VR: Altered Echoes", "Iconik", "", "Forefront, Into the Radius 2, Teenage Mutant Ninja Turtles: Empire City, Thief VR"],
+  ["access", "Marvel's Wolverine", "Insomniac Games", "wolverine", "Assassin's Creed Black Flag Resynced, Forza Horizon 6, Gears of War: E-Day, Rhythm Heaven Groove"],
+  [["یاری بۆ کاریگەریی کۆمەڵایەتی", "یاری بۆ کارتێکرنا جڤاکی", "ألعاب ذات أثر اجتماعي", "Games for Impact"], "Big Walk", "House House", "", "Cairn, Forever Ago, Life is Strange: Reunion, Mixtape"],
+  [["باشترین فیلم یان زنجیرە لە یارییەوە", "باشترین فیلم یان زنجیرە ژ یاریێ", "أفضل عمل مقتبس من لعبة", "Best Adaptation"], "Resident Evil", "Columbia Pictures", "", "Cyberpunk: Edgerunners 2, Fallout (Season 2), Mortal Kombat II, The Super Mario Galaxy Movie"],
+  ["anticipated", "The Witcher 4", "CD Projekt Red", "u-witcher-4", "Fable, Final Fantasy VII Revelation, God of War Laufey, Resident Evil Veronica"],
+  [["باشترین دروستکەری ناوەڕۆک", "باشترین چێکەرێ ناڤەرۆکێ", "صانع محتوى العام", "Content Creator of the Year"], "iShowSpeed", "", "", "CDawg, Cellbit, LilSimsie, ohnePixel"],
+  ["esports", "League of Legends", "Riot Games", "lol", "Counter-Strike 2, Dota 2, Mobile Legends: Bang Bang, Valorant"],
+  [["باشترین یاریزانی ئی‌سپۆرت", "باشترین یاریکەرێ ئی‌سپۆرت", "أفضل لاعب رياضات إلكترونية", "Best Esports Athlete"], "Yatoro", "Dota 2", "dota-2", "Chovy, donk, Erde, ZywOo"],
+  [["باشترین تیمی ئی‌سپۆرت", "باشترین تیمێ ئی‌سپۆرت", "أفضل فريق رياضات إلكترونية", "Best Esports Team"], "Team Vitality", "Counter-Strike 2", "cs-2", "Gen.G, LOUD, Team Falcons, Team Spirit"],
+];
+const BEST = [[2026, "Grand Theft Auto VI", "gta-6"], [2025, "Clair Obscur: Expedition 33", ""], [2024, "Astro Bot", "astro-bot"], [2023, "Baldur's Gate 3", "baldurs-gate-3"], [2022, "Elden Ring", "elden-ring"], [2021, "It Takes Two", "it-takes-two"], [2020, "The Last of Us Part II", "last-of-us-2"], [2019, "Sekiro: Shadows Die Twice", "sekiro"], [2018, "God of War", "gow-2018"], [2017, "The Legend of Zelda: Breath of the Wild", "zelda-botw"], [2016, "Overwatch", "overwatch"], [2015, "The Witcher 3: Wild Hunt", "witcher-3"], [2014, "Dragon Age: Inquisition", ""]];

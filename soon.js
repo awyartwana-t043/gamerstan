@@ -1,6 +1,6 @@
 /* یارییە داهاتووەکان. کە بەرواری دەرچوونی یارییەک هات، خۆی لە لیستەکە لادەچێت.
 
-   date:    "2027-02-12" بەرواری تەواو، "2027" تەنها ساڵ، "2027-late" کۆتایی ساڵ
+   date:    "2027-02-12" بەرواری تەواو، "2027" تەنها ساڵ، "2027-late" کۆتایی ساڵ، "2027-summer" هاوین
    by:      کۆمپانیای بڵاوکەرەوە      on: ئامێرەکان      steam: ژمارەکەی لە Steam      trailer: ڤیدیۆکە لە YouTube
    src:     سەرچاوەی بەروارەکە (ئەگەر نەبێت، پەڕەکەی Steam ـە)      series: زنجیرەکەی لە series.js
    (لە 23ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
@@ -47,6 +47,18 @@ const SOON = [
       "کێربی، تۆپێ پەمەیی یێ Nintendo، دچیتە جیهانەکا نوی یا سێ دووری. یاریەکا خۆشە بۆ هەمی ژییان.",
       "كيربي، كرة Nintendo الوردية، في عالم جديد ثلاثي الأبعاد. لعبة ممتعة لكل الأعمار.",
       "Kirby, Nintendo's pink hero, explores a new 3D world. A cheerful game for every age."] },
+  { id: "duskbloods", name: "The Duskbloods", date: "2027-03-18", by: "Nintendo", on: "Switch 2", trailer: "qZuKlmlkROI",
+    src: "https://www.nintendo.com/us/whatsnew/fromsoftwares-the-duskbloods-launch-date-announced-at-the-game-awards-2026-coming-exclusively-for-nintendo-switch-2-on-march-18-2027/",
+    about: ["یاریی نوێی FromSoftware، دروستکەرانی Elden Ring. یاریزانان بە ئۆنلاین وەک شەڕڤانی خوێنخۆر بەرامبەر یەکتر و دڕندەکان دەوەستن. تەنها بۆ Switch 2.",
+      "یاریا نوی یا FromSoftware، چێکەرێن Elden Ring. یاریکەر ب ئۆنلاین وەک شەڕڤانێن خوینڤەخۆر بەرامبەر ئێک و دوو و دڕندان ڕادوەستن. ب تنێ بۆ Switch 2.",
+      "لعبة FromSoftware الجديدة، صنّاع Elden Ring. يتواجه اللاعبون عبر الإنترنت كمحاربين مصاصي دماء ضد بعضهم وضد الوحوش. حصرية لـ Switch 2.",
+      "The new game by FromSoftware, makers of Elden Ring. Online, players fight each other and monsters as vampire-like warriors. Only on Switch 2."] },
+  { id: "spyro-realm", name: "Spyro: A Realm Beyond", date: "2027-04-02", by: "Xbox Game Studios", on: "PS5, Xbox Series, Switch 2, PC", trailer: "3gd_HdcQMy4", series: "spyro",
+    src: "https://news.xbox.com/en-us/2026/12/10/spyro-a-realm-beyond-arrives-april-2-2027/",
+    about: ["سپایرۆ بۆ یەکەم جار لە جیهانێکی کراوەی ڕاستەقینەدا دەفڕێت، نەک لە قۆناغی بچووکدا.",
+      "سپایرۆ بۆ جارا ئێکێ ل جیهانەکا ڤەکری یا ڕاستەقینە دفڕیت، نە د قۆناغێن بچویک دا.",
+      "يطير سبايرو لأول مرة في عالم مفتوح حقيقي بدلًا من مراحل صغيرة.",
+      "For the first time Spyro flies through a true open world instead of small levels."] },
   { id: "exodus", name: "Exodus", date: "2027-04-07", by: "Wizards of the Coast", on: "PS5, Xbox Series, PC", steam: 3230960, trailer: "YC35xzlYrDc",
     about: ["یاریی ڕۆڵگێڕان لە ئاسماندا. کاتێک گەشت دەکەیت، بۆ ئەوانەی جێیان دەهێڵیت دەیان ساڵ تێدەپەڕێت. چەند دروستکەرێکی کۆنی Mass Effect لەسەری کار دەکەن.",
       "یاریا ڕۆلگێڕانێ ل ئەسمانی. دەمێ گەشتێ دکەی، بۆ ئەوێن تو دهێلی ب دەهان سال دەرباس دبن. هندەک چێکەرێن کەڤن یێن Mass Effect ل سەر کار دکەن.",
@@ -57,6 +69,12 @@ const SOON = [
       "پشکا سێیێ و دوماهیێ یا چیرۆکا Final Fantasy VII. کلاود و هەڤالێن وی بۆ جارا دوماهیێ بەرامبەر سێفیرۆسی ڕادوەستن.",
       "الجزء الثالث والأخير من قصة Final Fantasy VII. يقف كلاود ورفاقه أمام سيفيروث للمرة الأخيرة.",
       "The third and final part of the Final Fantasy VII story. Cloud and his friends face Sephiroth one last time."] },
+  { id: "mega-man", name: "Mega Man: Dual Override", date: "2027-04-23", by: "Capcom", on: "PS5, PS4, Xbox Series, PC", trailer: "AUZSv1OItPs",
+    src: "https://blog.playstation.com/2026/12/16/mega-man-dual-override-launches-april-23-on-ps5-ps4/",
+    about: ["مێگا مان دوای چەند ساڵ دەگەڕێتەوە: بازدان، تەقەکردن و بۆسی ڕۆبۆت، وەک یارییە کۆنەکانی.",
+      "مێگا مان پشتی چەند سالان دزڤڕیت: خۆهەلاڤێتن، تەقەکرن و بۆسێن ڕۆبۆت، وەک یاریێن کەڤن.",
+      "يعود ميغا مان بعد سنوات: قفز وإطلاق نار وزعماء آليون كما في ألعابه القديمة.",
+      "Mega Man returns after years away, with jumping, shooting and robot bosses like the old games."] },
   { id: "injustice-3", name: "Injustice 3", date: "2027-04-27", by: "Warner Bros. Games", on: "PS5, Xbox Series, Switch 2, PC", trailer: "gkBKupFHmWc",
     src: "https://www.videogameschronicle.com/news/injustice-3-has-been-officially-confirmed-with-an-april-2027-release-date/",
     about: ["پاڵەوانەکانی DC وەک Superman و Batman شەڕی یەکتر دەکەن. لە دروستکەرانی Mortal Kombat.",
@@ -84,6 +102,12 @@ const SOON = [
       "ڕۆبۆتێ خۆ یێ جەنگی چێدکەی، و بۆ جارا ئێکێ د زنجیرێ دا ل گەل هەڤالەکی پێکڤە دجەنگی.",
       "تبني آلتك الحربية، ولأول مرة في السلسلة تقاتل مع صديق.",
       "Build your own war machine and, for the first time in the series, fight alongside a friend."] },
+  { id: "simpsons", name: "The Simpsons: Hit & Run", date: "2027-summer", by: "Activision", on: "PS5, Xbox Series, Switch 2, PC", steam: 4231510, trailer: "-lu931xSg0o",
+    src: "https://news.xbox.com/en-us/2026/12/10/the-simpsons-hit-run-returns-summer-2027/",
+    about: ["یارییە خۆشەکەی ساڵی 2003 بە وێنەی نوێوە: بە سەیارە لە Springfield دەسووڕێیتەوە و ئەرک بۆ خێزانی Simpson تەواو دەکەیت.",
+      "یاریا خۆش یا سالا 2003ێ ب وێنەیێن نوی: ب ترۆمبێلێ ل Springfield دگەڕی و ئەرکان بۆ خێزانا Simpson تەمام دکەی.",
+      "لعبة 2003 المحبوبة برسوم جديدة: تقود في Springfield وتنجز مهام لعائلة Simpson.",
+      "The much-loved 2003 game with new graphics: drive around Springfield and do jobs for the Simpson family."] },
   { id: "kh-4", name: "Kingdom Hearts IV", date: "2027-late", by: "Square Enix", on: "PS5, Xbox Series, Switch 2, PC", trailer: "FBlKkt0Vj3Y", series: "kingdom-hearts",
     src: "https://press.na.square-enix.com/KINGDOM-HEARTS-IV-RELEASING-IN-LATE-2027",
     about: ["سۆرا لە شارێکی گەورەی وەک جیهانی ڕاستەقینەدا بەئاگا دێتەوە. جیهانە نوێیەکانی Disney یش تێدایە.",

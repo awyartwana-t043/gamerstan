@@ -16,7 +16,7 @@
 /* ٢. بنەڕەت */
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 html { scroll-padding: 76px 0 90px; }
-body { background: var(--bg); color: var(--ink); font: 17px/1.75 var(--text); overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.75 var(--text); overflow-x: clip; overflow-anchor: none; }   /* overflow-anchor: کە بەشێک دەکرێتەوە، پەڕەکە لە شوێنی خۆی دەمێنێتەوە */
 a { color: inherit; text-decoration: none; }
 img { display: block; width: 100%; height: auto; object-fit: cover; background: var(--panel); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -33,9 +33,12 @@ small { font-size: 15px; line-height: 1.55; color: var(--dim); }
 .head a { flex: none; padding-block: 9px; font-size: 16px; color: var(--dim); text-decoration: underline; text-underline-offset: 6px; }
 .button { display: inline-block; min-height: 48px; padding: 10px 24px; border: 0; border-radius: 4px; background: var(--ink); color: #121212; font: 700 17px/1.65 var(--text); cursor: pointer; transition: scale .25s var(--soft), background .2s; }
 .button:hover { background: #d6d6d2; }
+/* "زیاتر ببینە" */
+.more { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 420px); min-height: 48px; margin: 18px auto 0; padding: 8px 20px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--ink); font: 700 16px/1.6 var(--text); cursor: pointer; transition: scale .25s var(--soft), background .2s; }
+.more:hover { background: var(--panel); } .more svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate .4s var(--spring); } .more[aria-expanded=true] svg { rotate: 180deg; }
 /* کە پەنجەی پیا دەنێیت، کەمێک دەچێتە ناوەوە */
-.cover, .films a, .studios a, .posts a, .scores a, .watch a, .stars a, .picks button, .tabs button, .open { transition: scale .25s var(--soft); }
-:is(.cover, .films a, .studios a, .posts a, .watch a, .stars a, .button):active { scale: .97; } :is(.scores a, .picks button, .open):active { scale: .985; }
+.cover, .studios a, .posts a, .scores a, .watch a, .stars a, .picks button, .tabs button, .open { transition: scale .25s var(--soft); }
+:is(.cover, .studios a, .posts a, .watch a, .stars a, .button, .more):active { scale: .97; } :is(.scores a, .picks button, .open):active { scale: .985; }
 
 /* ٣. سەرەوە و مێنیو */
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px max(16px, calc((100% - 1200px) / 2)); background: var(--bg); }
@@ -61,6 +64,7 @@ input[type=search] { min-height: 46px; width: 100%; padding: 8px 12px; backgroun
 .list button { width: 100%; min-height: 50px; padding: 8px 16px; opacity: 0; translate: 0 -12px; transition: background .2s, opacity 0s .22s, translate 0s .22s; } .list button + button { border-top: 1px solid var(--line); }
 [aria-expanded=true] + .list button { opacity: 1; translate: 0; transition: background .2s, opacity .3s calc(.05s + var(--i) * .035s), translate .45s calc(.05s + var(--i) * .035s) var(--soft); }
 .list p { position: sticky; top: 0; z-index: 1; padding: 8px 16px 6px; background: #2b2b2b; color: var(--dim); font-size: 14px; }
+.list .seek { position: sticky; top: 0; z-index: 2; min-height: 50px; padding-inline: 16px; border-width: 0 0 1px; border-radius: 0; } .seek:focus-visible { outline-offset: -3px; } .list:has(.seek) p { top: 50px; } .list [hidden] { display: none; }
 .list button:hover { background: #2b2b2b; } .list [aria-pressed=true] { font-weight: 700; background: #ffffff12; }
 .list [aria-pressed=true]::after { content: ""; flex: none; width: 9px; height: 9px; margin-inline: auto 3px; background: var(--red); rotate: 45deg; }
 [aria-expanded=true] + .list [aria-pressed=true]::after { animation: drop .5s calc(.15s + var(--i) * .035s) var(--spring) backwards; }
@@ -144,17 +148,19 @@ a:hover > b, a:hover > span > b, a:hover > h3 { text-decoration: underline; text
 
 /* ٨. کۆمپانیاکان */
 .studios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; }
-.studios img, .films img, .posts img { aspect-ratio: 16 / 9; border-radius: 4px; }
+.studios img, .posts img { aspect-ratio: 16 / 9; border-radius: 4px; }
 .studios b { display: block; margin-top: 8px; font-size: 17px; line-height: 1.4; } .studios small { display: block; }
 @media (min-width: 700px) { .studios { grid-template-columns: repeat(3, 1fr); gap: 28px 18px; } }
 @media (min-width: 1000px) { .studios { grid-template-columns: repeat(6, 1fr); } }
-.films { display: grid; gap: 26px 20px; } .films a > span { display: block; margin-top: 10px; } .films b { display: block; font-size: 21px; line-height: 1.4; } .films small { display: block; }
-@media (min-width: 700px) { .films { grid-template-columns: 1fr 1fr; } }
 .history { list-style: none; padding: 0; max-width: 800px; } .history li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding-block: 12px; border-top: 1px solid var(--line); } .history .n { justify-self: start; font-size: 20px; line-height: 1.5; font-weight: 700; }
 @media (min-width: 860px) { .facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; } .facts div { grid-template-columns: 150px 1fr; } }
 
 /* ٩. پەڕەی یاری و کۆمپانیا */
 .crumbs { margin-bottom: 14px; font-size: 15px; color: var(--dim); } .crumbs a { display: inline-block; padding: 8px 0; text-decoration: underline; text-underline-offset: 5px; } .crumbs a + a::before { content: "/"; display: inline-block; margin-inline: 10px; }
+/* بەشی داخراو: تەنها چەند دانەی یەکەم دیارە. "زیاتر ببینە" کلاسی on زیاد دەکات */
+.fold:not(.on) .rest, .fold[data-few="2"]:not(.on) > * > :nth-child(n+3), .fold[data-few="4"]:not(.on) > * > :nth-child(n+5) { display: none; }
+@media (min-width: 1000px) { .fold[data-few]:not(.on) > .covers > :nth-child(-n+6) { display: block; } .fold:has(> .covers) + :is([data-all="5"], [data-all="6"]) { display: none; } }
+h2 small { font: 400 .62em/1 var(--text); }
 .game { padding-top: 6px; } .intro { display: grid; gap: 26px; } .intro .button { margin-top: 18px; }
 dl div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding-block: 9px; border-top: 1px solid var(--line); } dt { color: var(--dim); } dd { font-weight: 700; } dd a { text-decoration: underline; text-underline-offset: 5px; }
 @media (min-width: 860px) { .intro { grid-template-columns: 1.4fr 1fr; gap: 64px; } }
@@ -162,7 +168,7 @@ dl div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding-blo
 .figures strong { display: block; font-size: 21px; line-height: 1.5; } .figures strong .n { font-size: 44px; line-height: 1.3; } .figures p { font-size: 15px; line-height: 1.6; color: var(--dim); }
 @media (min-width: 700px) { .figures { grid-template-columns: repeat(3, 1fr); } }
 .watch, .stars { list-style: none; padding: 0; display: grid; column-gap: 40px; } .watch a, .stars a { display: block; padding-block: 12px; border-top: 1px solid var(--line); }
-.watch a { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; } .watch b, .stars b { display: block; font-size: 19px; line-height: 1.45; } .watch small, .stars small { display: block; }
+.watch b { overflow-wrap: anywhere; } .watch a { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; } .watch b, .stars b { display: block; font-size: 19px; line-height: 1.45; } .watch small, .stars small { display: block; }
 .play { position: relative; } .play img { aspect-ratio: 16 / 9; border-radius: 4px; } .play::after { content: ""; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; background: #000b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center / 28px no-repeat; }
 .watch a:hover b, .stars a:hover b { text-decoration: underline; text-underline-offset: 5px; }
 .stars { grid-template-columns: 1fr 1fr; column-gap: 16px; }

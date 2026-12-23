@@ -26,6 +26,7 @@ def clean(s):
     s = re.sub(r'\s*(available space|GB Memory|or [Ee]quivalent|or higher|or better)', lambda m: ' GB' if 'GB' in m[1] else '', s)
     s = re.sub(r'\b(RAM|DDR4 Dual Channel|Dual Channel|SSD(?= GB))\s*', '', s)
     s = re.sub(r'\s*(\||(?<=\S)/(?=\s|[A-Z]))\s*|\s/(?=[A-Z])', ' / ', s)
+    s = re.sub(r'\s+([),])', r'\1', re.sub(r'\(\s*\)', '', s))
     return re.sub(r'\s+', ' ', s).strip(' ,.')
 
 def needs(app):
@@ -55,8 +56,13 @@ def dump(x): return '{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensur
 def save(name, text): open(os.path.join(root, name), 'w', encoding='utf8').write('/* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */\n' + text)
 
 if '--pc' in sys.argv:
-    pc = {k: v for k, v in fetch(lambda g: needs(g[2])).items() if v}
-    if len(pc) < len(games): sys.exit(f'only {len(pc)} of {len(games)} answered, pc.js not changed')
+    # Some old games list no requirements. What we already have stays when Steam gives nothing this time
+    try: last = json.loads(re.search(r'const PC = (.*);', open(os.path.join(root, 'pc.js'), encoding='utf8').read(), re.S)[1])
+    except (OSError, TypeError, ValueError): last = {}
+    pc = {k: v or last.get(k) for k, v in fetch(lambda g: needs(g[2])).items()}
+    without = [k for k, v in pc.items() if not v]; pc = {k: v for k, v in pc.items() if v}
+    if len(without) > len(games) / 10: sys.exit(f'only {len(pc)} of {len(games)} answered, pc.js not changed')
+    print(len(pc), 'games, without requirements:', *without)
     save('pc.js', f'/* پرۆسێسەر، کارتی گرافیک، RAM، بۆشایی */\nconst PC = {dump(pc)};\n')
 else:
     # live.js: at = when we asked, now = players, old = games Steam did not answer for and the time their number is from

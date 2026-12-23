@@ -5,11 +5,11 @@ python3 tools/pictures.py id id ...  only these games
 img/<id>.webp      wide picture, 1600 px
 img/<id>-s.webp    small picture, 640x360
 img/<id>-p.webp    cover, 480x720
-img/<id>-1.webp    screenshots (-1, -2, -3), 1100 px
+img/<id>-1.webp    screenshots (-1, -2, -3), 1000 px
 pictures.js        how many screenshots each game has, and which wide pictures are small
 
-Steam games: screenshots and cover from Steam. Other games: the pictures Metacritic publishes.
-GTA VI: frames of Rockstar's own videos on YouTube (see FILM).
+Steam games: screenshots and cover from Steam. Other games: the pictures Metacritic publishes and frames
+of the official trailers on YouTube (see TRAILER and FILM).
 The pictures belong to the companies that made the games.
 """
 import html, io, json, os, re, sys, urllib.parse, urllib.request
@@ -31,15 +31,92 @@ PICK = {
     'cs-2': [1, 2, 6, 11], 'dota-2': [0, 4, 3, 9], 'rocket-league': [0, 9, 2, 3], 'skyrim': [1, 0, 4, 7],
     'fallout-4': [0, 1, 4, 6], 'starfield': [2, 7, 4, 5], 'overwatch': [3, 1, 8, 7], 'diablo-4': [0, 4, 8, 7],
     'persona-5': [6, 1, 7, 5], 'yakuza-iw': [7, 3, 0, 9], 'ff7-rebirth': [0, 1, 3, 2], 'ff14': [2, 4, 7, 0],
+    'gta-4': [5, 0, 6, 10], 'gta-sa': [0, 1, 3, 4], 'gta-vc': [1, 0, 2, 4], 'gta-3': [1, 0, 3, 4], 'rdr-1': [6, 4, 2, 7],
+    'bully': [2, 4, 5, 9], 'max-payne-3': [10, 7, 4, 3], 'la-noire': [0, 3, 2, 9], 'split-fiction': [0, 1, 2, 6],
+    'battlefield-1': [0, 2, 3, 7], 'battlefield-4': [3, 1, 2, 4], 'jedi-1': [10, 3, 6, 7], 'jedi-2': [0, 6, 2, 7],
+    'zero-company': [0, 4, 1, 9], 'sims-4': [0, 1, 3], 'nfs-heat': [2, 4, 3, 0], 'nfs-unbound': [2, 5, 0, 7], 'mass-effect': [1, 3, 0, 7],
+    'dead-space': [9, 2, 8, 1], 'titanfall-2': [2, 1, 3, 0], 'a-way-out': [0, 1, 3, 2], 'cod-bo7': [0, 2, 4, 7], 'warzone': [7, 0, 3, 8],
+    'cod-mw3-23': [6, 1, 3, 2], 'cod-mw2-22': [3, 0, 9, 2], 'cod-vanguard': [7, 1, 5, 9], 'cod-cw': [0, 2, 4, 7], 'cod-mw-19': [9, 8, 0, 3],
+    'cod-ww2': [6, 5, 10, 7], 'cod-bo3': [2, 1, 11, 6], 'cod-bo2': [3, 4, 5, 6], 'cod-mw3': [2, 1, 3, 8], 'cod-bo1': [2, 6, 9, 10],
+    'cod-mw2': [3, 0, 5, 8], 'cod-waw': [7, 6, 1, 9], 'cod-4': [5, 4, 9, 6], 'crash-trilogy': [9, 11, 1, 10], 'crash-4': [0, 3, 9, 6],
+    'spyro': [1, 0, 3, 2], 'tony-hawk-1': [4, 1, 2, 3], 'tony-hawk-3': [5, 1, 9, 3], 'prototype': [0, 2, 5, 1], 'ac-2': [4, 7, 0, 6],
+    'ac-unity': [0, 2, 4, 3], 'ac-origins': [5, 1, 4, 0], 'ac-odyssey': [1, 0, 4, 2], 'ac-mirage': [1, 3, 6, 4], 'far-cry-3': [2, 0, 4, 5],
+    'far-cry-4': [2, 1, 6, 4], 'far-cry-5': [1, 2, 8, 10], 'far-cry-6': [1, 0, 3, 4], 'watch-dogs-2': [3, 1, 0, 2],
+    'division-2': [5, 1, 4, 7], 'rayman-legends': [0, 10, 5, 7], 'gow-2018': [1, 0, 4, 7], 'last-of-us-1': [2, 0, 1, 10],
+    'spider-man': [6, 1, 0, 8], 'miles-morales': [1, 2, 0, 3], 'uncharted-4': [10, 5, 4, 9], 'horizon-1': [2, 0, 1, 3],
+    'horizon-2': [0, 6, 4, 3], 'days-gone': [2, 0, 8, 6], 'ratchet': [4, 3, 2, 7], 'helldivers-2': [7, 3, 1, 11],
+    'witcher-2': [6, 0, 11, 2], 'witcher-1': [5, 3, 1, 10], 'dark-souls-1': [0, 1, 3, 4], 'dark-souls-2': [0, 3, 1, 9],
+    'dark-souls-3': [0, 1, 8, 5], 'nightreign': [0, 2, 1, 4], 'armored-core-6': [7, 0, 4, 6], 're-2': [0, 9, 1, 8], 're-3': [4, 0, 3, 1],
+    're-5': [10, 0, 9, 4], 're-6': [0, 4, 7, 2], 're-7': [0, 2, 1, 4], 're-village': [0, 6, 3, 5], 'pragmata': [8, 1, 6, 2],
+    'onimusha': [3, 0, 9, 1], 'mh-wilds': [0, 1, 7, 2], 'dmc-5': [2, 0, 4, 1], 'dragons-dogma-2': [6, 4, 0, 8], 'divinity-2': [1, 4, 3, 7],
+    'divinity-1': [2, 3, 5, 0], 'minecraft-dungeons': [0, 3, 4, 1], 'minecraft-legends': [4, 0, 1, 2], 'half-life-1': [2, 5, 3, 7],
+    'half-life-2': [3, 0, 7, 2], 'half-life-alyx': [7, 1, 10, 0], 'portal-1': [4, 0, 2, 8], 'portal-2': [2, 1, 6, 4],
+    'left-4-dead-2': [6, 0, 5, 9], 'tf-2': [7, 8, 9, 10], 'fallout-nv': [0, 3, 2, 8], 'fallout-3': [4, 1, 6, 8], 'fallout-76': [0, 1, 5, 7],
+    'oblivion': [0, 1, 2, 3], 'doom-2016': [7, 5, 8, 2], 'doom-eternal': [0, 3, 6, 2], 'doom-dark-ages': [11, 8, 1, 3],
+    'dishonored': [2, 1, 0, 4], 'indiana-jones': [0, 1, 3, 9], 'wolfenstein-2': [3, 0, 1, 4], 'evil-within-1': [5, 2, 6, 0],
+    'evil-within-2': [3, 10, 8, 4], 'eso': [5, 3, 2, 4], 'diablo-2': [5, 0, 6, 4], 'persona-3': [0, 4, 8, 2], 'persona-4': [6, 2, 3, 1],
+    'metaphor': [4, 7, 1, 2], 'sonic-frontiers': [3, 2, 4, 1], 'sonic-racing': [9, 3, 5, 8], 'yakuza-0': [7, 1, 3, 9],
+    'yakuza-7': [0, 8, 2, 9], 'total-war-3': [6, 1, 3, 9], 'alien-isolation': [7, 0, 4, 6], 'ff7-remake': [0, 1, 3, 4],
+    'ff16': [0, 1, 7, 9], 'ff15': [6, 8, 3, 4], 'ff10': [0, 5, 2, 4], 'kh-3': [5, 1, 4, 0], 'nier-automata': [6, 2, 1, 7],
+    'dq-11': [0, 1, 4, 6], 'dq-3': [0, 1, 2, 3],
 }
 # Rocket League still has a page on Steam; the page of Black Ops 6 shows a newer Call of Duty, so it is left out
 APP = {'rocket-league': '252950', 'cod-bo6': ''}
+
+# Steam has no good cover for these, so a part of the wide picture is used
+COVER = {'warzone': '@.8', 'prototype': '@.55'}
 
 # GTA VI is not on Steam and Metacritic only has a tiny cover, so its pictures are frames of Rockstar's videos.
 # Each one: video/frame, and the part of the frame to keep (left, top, right, bottom). Order: wide picture, then the screenshots
 FILM = {'gta-6': {'cover': ('INjHGpMRjRA/oar2', (76, 447, 1005, 1473)), 'shots': [
     ('rz1B4B2yBZY/maxres2', (84, 41, 1216, 678)), ('_yl5ELcmugI/oar2', (110, 62, 1810, 1018)),
     ('rz1B4B2yBZY/maxres3', (75, 41, 1206, 677)), ('_yl5ELcmugI/oar1', (110, 62, 1810, 1018))]}}
+
+# Games without a page on Steam: frames of their official trailers. video/0 is the picture of the video, /1 /2 /3 are frames.
+# First the wide picture ('' = the one on Metacritic) and the screenshots, then the cover: '' = Metacritic, frame@.5 = which part
+# of the frame, @.5 = which part of the wide picture, *.8 = only the upper 80%, to leave out the letters at the bottom
+TRAILER = {
+    'mario-kart-world': (['', '3pE23YTYEZM/1', 'TIfRRKwvuyY/1', 'mq4uCJDwO9U/1'], ''),
+    'smash': (['FCe2Il3OOZU/1', 'FCe2Il3OOZU/3', 'hkTzHcHTcME/3', 'WLu7e8RZoYc/1'], ''),
+    'pokemon-sv': (['', 'dAQBo9BGRdA/2', 'dAQBo9BGRdA/3', 'yBPdzeF0lC4/2'], ''),
+    'splatoon-3': (['GUYDXVDLmns/3', 'GUYDXVDLmns/2', 'cJQRBlnoKHE/3', 'GUYDXVDLmns/1'], ''),
+    'mario-wonder': (['', 'JStAYvbeSHc/1', 'JStAYvbeSHc/3', '2rt5XAAeBb4/2'], ''),
+    'mario-3d-world': (['5nW9o6M5zFo/3', 'OPAQA_P_RQY/2', 'ppkX8epoD9g/2', 'ppkX8epoD9g/3'], ''),
+    'dk-bananza': (['mIddsPkdX9U/3', 'Mjq-2Fwb730/1', 'Mjq-2Fwb730/2', 'mIddsPkdX9U/2'], ''),
+    'luigi-3': (['RSGgCfbYrg0/1', 'rgldcSmxY5o/1', 'RSGgCfbYrg0/2'], ''),
+    'metroid-prime-4': (['0R_e6GdaOwE/3', '7mBR0H1F5hs/1', '0R_e6GdaOwE/1', 'mMAgmdR8jwU/2'], ''),
+    'zelda-oot': (['wuFfiTEr2yc/1', 'T4Eh0M-Sh_g/1', 'T4Eh0M-Sh_g/2', 'wuFfiTEr2yc/2'], ''),
+    'pokopia': (['', 'ZE60HMgVACU/2', 'SDh6COB0Nqk/3', 'Ha7NcWOTM_0/3'], '@.5'),
+    'fire-emblem': (['', 'kmF38S_0vPs/1', 'j6eNaiftiWE/1', 'j6eNaiftiWE/2'], '@.5*.66'),
+    'pokemon-za': (['mdIx8oTemB0/1', 'ZL4jOPorLQM/3', 'mdIx8oTemB0/3', 'OXC8oUnRHkM/1'], '@.5'),
+    'gow-3': (['og41UV4ktj4/0', 'qKogMfIAAkY/1', 'qKogMfIAAkY/3', 'WiVk9EKdjq4/2'], ''),
+    'wolverine': (['s3pDMUWlA6I/2', 'G62QQ42Ewwg/1', 'G62QQ42Ewwg/3', 's3pDMUWlA6I/1'], '3Z42tBfBLJY/0@.42*.8'),
+    'saros': (['rj_1CzKUR4w/2', 'rK4W-hBrSZs/1', '9NM3D9Gtzgs/2', 'rj_1CzKUR4w/3'], ''),
+    'yotei': (['', 'sLcksHR30UA/3', '7z7kqwuf0a8/3', 'cEOzBU6Rq1g/2'], ''),
+    'astro-bot': (['', 'unYFdcEjV9k/3', 'wHMNQzLG_Jg/2', 'wHMNQzLG_Jg/3'], ''),
+    'gran-turismo-7': (['1tBUsXIkG1A/3', '1tBUsXIkG1A/1', 'OyAbx6S_VCA/2', 'oz-O74SmTSQ/1'], '@.5'),
+    'bloodborne': (['iTDvYvlyPaE/2', 'iTDvYvlyPaE/1', '2Crk_GpxGQE/1', 'G203e1HhixY/1'], ''),
+    'fall-guys': (['NbHXx5wDv7s/2', 'AyADwdiW7rQ/2', 'NbHXx5wDv7s/1', 'NbHXx5wDv7s/3'], ''),
+    'alan-wake-2': (['Zv4g044SP7s/3', 'dlQ3FeNu5Yw/1', 'zyJvCq4HvQ4/1', 'dlQ3FeNu5Yw/3'], ''),
+    'gears-1': (['wBjS9EpKY4w/0', 'zJ0nxtvYpPo/3', 'wBjS9EpKY4w/2', 'hr1G31fMVRI/2'], 'wBjS9EpKY4w/0@.5'),
+    'tft': (['W6YRmDZgQCQ/2', 'scigW08C9tk/2', 't9IgYwbIBiM/2', 't9IgYwbIBiM/3'], '@.5'),
+    '2xko': (['xyK3lFtz2H8/2', 'xyK3lFtz2H8/3', 'J9YltcB9LyM/2', 'xyK3lFtz2H8/1'], ''),
+    'lor': (['TNhKAJwlj04/3', 'TNhKAJwlj04/1', 'zr6qzJfh148/1', 'TNhKAJwlj04/2'], ''),
+    'hearthstone': (['lMhpHgqIQdQ/2', 'YG35phnCKRc/2', '33WJ0eaVfnk/2', 'lMhpHgqIQdQ/3'], '@.5'),
+    'starcraft-2': (['mO1JE-34hQI/0', 'mO1JE-34hQI/2', 'mO1JE-34hQI/3', 'C_E83GfWM-A/3'], ''),
+    'diablo-3': (['Cb7QJwQ58T0/3', 'Cb7QJwQ58T0/1', 'nlhWqmVeDno/2', 'Cb7QJwQ58T0/2'], ''),
+    'warcraft-3': (['8ygfh7Yulag/3', '72UbFQO5-m0/1', '8ygfh7Yulag/2', '72UbFQO5-m0/0'], ''),
+    'mario-kart-8': (['', 'ZKB9FEXhJ68/2', 'tKlRN2YpxRE/1', 'CjtQZHZc368/2'], ''),
+    'zelda-botw': (['', 'zw47_q9wbBE/1', 'zw47_q9wbBE/2', 'By5xN6k_iqc/1'], ''),
+    'zelda-totk': (['uHGShqcAHlQ/2', 'uHGShqcAHlQ/1', 'uHGShqcAHlQ/3'], ''),
+    'mario-odyssey': (['', '5kcdRBHM7kM/1', '5kcdRBHM7kM/2', '5kcdRBHM7kM/3'], ''),
+    'minecraft': (['', 'YabFtogn8AU/1', 'YabFtogn8AU/2', 'YabFtogn8AU/3'], ''),
+    'fortnite': (['', 'm-c_3degE60/1', 'Eln66CJHna8/2', 'm-c_3degE60/2'], ''),
+    'lol': (['', 'e3D7Fj1PsWk/2', 'ZHhqwBwmRkI/1', 'I76wvt0aEE4/1'], ''),
+    'valorant': (['', 'AnGdzz-XWcE/1', 'AnGdzz-XWcE/2', 'Uzmv6sNKZhs/3'], ''),
+    'wow': (['vlVSJ0AvZe0/0', 'vlVSJ0AvZe0/3', 'jSJr3dXZfcg/2', 'BCr7y4SLhck/2'], ''),
+    'cod-bo6': (['', 'h0uxvKUjsj4/3', 'h0uxvKUjsj4/2', 'V08UPqchVgQ/3'], ''),
+}
 
 games = {}
 for line in re.findall(r'\{ id: "[^"]+", name: "[^"]+", date:.*', data):
@@ -56,10 +133,18 @@ def get(url):
 
 picture = lambda url: Image.open(io.BytesIO(get(url))).convert('RGB')
 
-def crop(im, w, h):
+def trim(im):
+    """Takes away the black bars above and below a film picture."""
+    small = im.convert('L').resize((64, im.height)); rows = [sum(small.crop((0, y, 64, y + 1)).histogram()[27:]) > 5 for y in range(im.height)]     # small print on a bar is still a bar
+    if True not in rows: return im
+    top, end = rows.index(True), rows[::-1].index(True)
+    bars = min(top, end) > im.height * .02 and abs(top - end) < im.height * .03
+    return im.crop((0, top + 2, im.width, im.height - end - 2)) if bars else im
+
+def crop(im, w, h, at=.5):
     """Cuts the picture to w:h, a little above the middle so faces stay in, and never makes it bigger."""
     k = min(im.width / w, im.height / h); cw, ch = round(w * k), round(h * k)
-    x, y = (im.width - cw) // 2, (im.height - ch) // 5
+    x, y = round((im.width - cw) * at), (im.height - ch) // 5
     im = im.crop((x, y, x + cw, y + ch))
     return im.resize((w, h), Image.LANCZOS) if cw > w else im
 
@@ -77,7 +162,7 @@ def steam(app):
 def metacritic(slug, pick):
     page = html.unescape(get(f'https://www.metacritic.com/game/{slug}/').decode('utf8', 'replace')).replace('\\u0026', '&')
     urls = re.findall(r'"@type":"ImageObject","caption":"[^"]*","contentUrl":"([^"]+)', page) + re.findall(r'og:image" content="([^"]+)', page)
-    ims = [picture(u) for u in dict.fromkeys(urls)]
+    ims = [picture(re.sub(r'/resize/[0-9a-f]+', '', u).split('?')[0]) for u in dict.fromkeys(urls)]     # the full size
     wide = ims[pick[0]] if pick else max(ims, key=lambda i: (min(i.width / i.height, 1.7) > 1.4, i.width))
     return wide, min(ims, key=lambda i: abs(i.width / i.height - 2 / 3))
 
@@ -90,6 +175,16 @@ def film(gid):
     for n, im in enumerate(shots, 1): save(crop(im, 1100, 619), f'{gid}-{n}', 78)
     return gid, len(shots), None, False
 
+def part(im, spec):
+    at, _, upper = spec.split('@')[1].partition('*')
+    return crop(im.crop((0, 0, im.width, round(im.height * float(upper or 1)))), 480, 720, float(at))
+
+def trailer(gid):
+    frame = lambda f: trim(picture(f"https://i.ytimg.com/vi/{f.split('/')[0]}/maxres{f.split('/')[1].split('@')[0].replace('0', 'default')}.jpg"))
+    (wide, *shots), cover = TRAILER[gid]; art = metacritic(games[gid][1], PICK.get(gid)) if not (wide and cover) else (0, 0)
+    wide = trim(frame(wide) if wide else art[0])
+    return wide, part(frame(cover) if cover[0] != '@' else wide, cover) if cover else art[1], [frame(f) for f in shots]
+
 def one(gid):
     app, slug = games[gid]
     try:
@@ -97,14 +192,15 @@ def one(gid):
         n = 0
         if app:
             shots, cover = steam(app); order = PICK.get(gid, [0, 1, 2, 3])
-            wide = picture(shots[order[0]]); cover = picture(cover) if cover else wide
-            for n, i in enumerate([i for i in order[1:] if i < len(shots)], 1):
-                save(crop(picture(shots[i]), 1100, 619), f'{gid}-{n}', 74)
-        else: wide, cover = metacritic(slug, PICK.get(gid))
-        save(crop(wide, 1600, 900) if wide.width / wide.height > 1.5 else wide, gid, 80)
-        save(crop(wide, 640, 360), gid + '-s', 74); small = wide.width < 1000
-        save(crop(cover, 480, 720), gid + '-p', 80)
-        return gid, 0 if small else n, None, small
+            wide = trim(picture(shots[order[0]])); cover = part(wide, COVER[gid]) if gid in COVER else picture(cover) if cover else wide
+            shots = [trim(picture(shots[i])) for i in order[1:] if i < len(shots)]
+        elif gid in TRAILER: wide, cover, shots = trailer(gid)
+        else: (wide, cover), shots = metacritic(slug, PICK.get(gid)), []
+        for n, im in enumerate(shots, 1): save(crop(im, 1000, 563), f'{gid}-{n}', 68)
+        save(crop(wide, 1600, 900) if wide.width / wide.height > 1.5 else wide, gid, 76)
+        save(crop(wide, 640, 360), gid + '-s', 72); small = wide.width < 1000
+        save(crop(cover, 480, 720), gid + '-p', 76)
+        return gid, n, None, small
     except Exception as e: return gid, 0, e, False
 
 if __name__ == '__main__':

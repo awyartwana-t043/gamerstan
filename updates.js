@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-24T20:52Z",
+"at": "2026-12-24T21:49Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -231,6 +231,12 @@ const UPDATES = {
 "epic": [["Sea of Stars: Sunset Edition", 1798128000, 1798214400], ["Mystery Game 10 - Holiday Sale 2026", 1798214400, 1798300800]],
 "wire": [
  [
+  1798146000,
+  "Mysterious Mages Join Starward and Nanoha EXGV Collaboration Begins Today",
+  "https://news.xbox.com/en-us/2026/12/24/mysterious-mages-join-starward/",
+  "xbox"
+ ],
+ [
   1797984000,
   "Inside Echoes of Spencer with Resident Evil Requiem’s producer, pre-orders live today",
   "https://blog.playstation.com/2026/12/22/inside-echoes-of-spencer-with-resident-evil-requiems-producer-pre-orders-live-today/",
@@ -325,12 +331,6 @@ const UPDATES = {
   "Share of the Week: Grand Theft Auto VI – Jason and Lucia",
   "https://blog.playstation.com/2026/12/18/share-of-the-week-grand-theft-auto-vi-jason-and-lucia/",
   "ps"
- ],
- [
-  1797613200,
-  "3.5 Ounces of Fun: The Making of the XBOX Nano Controller",
-  "https://news.xbox.com/en-us/2026/12/18/xbox-nano-controller-making-of/",
-  "xbox"
  ],
  [
   1797606066,

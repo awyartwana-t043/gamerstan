@@ -3,13 +3,19 @@
    date:    "2027-02-12" بەرواری تەواو، "2027" تەنها ساڵ، "2027-late" کۆتایی ساڵ، "2027-summer" هاوین
    by:      کۆمپانیای بڵاوکەرەوە      on: ئامێرەکان      steam: ژمارەکەی لە Steam      trailer: ڤیدیۆکە لە YouTube
    src:     سەرچاوەی بەروارەکە (ئەگەر نەبێت، پەڕەکەی Steam ـە)      series: زنجیرەکەی لە series.js
-   (لە 23ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
+   (لە 24ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
 const SOON = [
   { id: "stranger-heaven", name: "Stranger Than Heaven", date: "2027-01-15", by: "Sega", on: "PS5, Xbox Series, PC", steam: 4260840, trailer: "HUrFCyw5le4", series: "yakuza",
     about: ["چیرۆکی پەنجا ساڵ لە ژیانی پیاوانێک کە ماڵیان نییە. لە ژاپۆنی کۆندا بە مشت شەڕ دەکەن و بە مۆسیقا ناو دەردەکەن. لە دروستکەرانی Yakuza.",
       "چیرۆکا پێنجی سالان ژ ژیانا زەلامێن بێ مال. ل ژاپۆنا کەڤن ب مستان شەڕی دکەن و ب مۆزیکێ ناڤدار دبن. ژ چێکەرێن Yakuza.",
       "قصة خمسين عامًا من حياة رجال بلا بيت، يقاتلون بقبضاتهم في اليابان القديمة ويشتهرون بالموسيقى. من صنّاع Yakuza.",
       "Fifty years in the lives of men with no home, who fight with their fists in old Japan and make a name through music. From the makers of Yakuza."] },
+  { id: "until-dawn-sequel", name: "Until Dawn 2", date: "2027-01-28", by: "PlayStation", on: "PS5", trailer: "QpVZ9OvRLZI",
+    src: "https://blog.playstation.com/2026/09/03/until-dawn-2-launches-january-28/",
+    about: ["تیمێکی یوتیوب کە ڕاوی تارمایی ساختە دەکەن، لە دوورگەی Akishima تووشی ترسی ڕاستەقینە دەبن. هەڵبژاردنەکانت دیاری دەکەن کێ بە زیندوویی دەمێنێتەوە.",
+      "تیمەکێ یوتیوبێ کو نێچیرا تارماییێن درەوین دکەن، ل دوورگەها Akishima تووشی ترسا ڕاستەقینە دبن. هەلبژارتنێن تە دیار دکەن کی زیندی دمینیت.",
+      "فريق يوتيوب يتظاهر بصيد الأشباح يواجه رعبًا حقيقيًا في جزيرة Akishima. اختياراتك تحدد من ينجو.",
+      "A YouTube crew of fake ghost hunters meets real horror on Akishima Island. Your choices decide who lives."] },
   { id: "metroid-ravenous", name: "Metroid Ravenous", date: "2027-01-28", by: "Nintendo", on: "Switch 2", trailer: "ku-vSTDNsT8", series: "metroid",
     src: "https://www.nintendolife.com/news/2026/09/metroid-ravenous-announced-for-switch-2-release-date-confirmed",
     about: ["یاریی دوو دووریی نوێی سامۆس ئاران. ستۆدیۆی MercurySteam دروستی دەکات، ئەوانەی Metroid Dread ـیان دروست کرد.",

@@ -186,7 +186,8 @@ SOON = {'stranger-heaven': (4260840, 7), 'metro-2039': (2590240, 0), 'tomb-raide
     'n-halo-warcraft-screen': (1240440, 2), 'n-bethesda-game-pass': (2721670, 0), 'n-metroid-direct': 'ku-vSTDNsT8/0', 'n-duskbloods-date': 'qZuKlmlkROI/1', 'n-spyro-open-world': '3gd_HdcQMy4/2',
     'n-simpsons-returns': (4231510, 3), 'n-gpu-prices': (621060, 2), 'n-epic-free-2026': (2356780, 3), 'n-ps-plus-january': (1196590, 6), 'n-witcher-4-2028': (5660540, 4), 'n-gow-laufey-date': 'wtjGNj3tBtg/2',
     'n-bioshock-remake': (4029400, 5), 'n-armored-core-vigil': (4413800, 8), 'n-it-takes-another-two': (4377440, 4), 'n-gta-6-goty': 'ZZ_xCGV4sYg/0', 'n-gta-6-first-day': 'rockstar:Jason_and_Lucia_02',
-    'squadron-42': (4045720, 0), 'n-squadron-42-date': (4045720, 1), 'n-silksong-steelslayer': 'CEJm5_Rj8VY/0', 'n-first-light-sequel': (3768760, 6), 'n-ea-savvy': (2807960, 8),
+    'squadron-42': (4045720, 0), 'n-squadron-42-date': (4045720, 1), 'until-dawn-sequel': 'QpVZ9OvRLZI/2', 'n-inazuma-re-delay': 'xx-wKm8E5b8/0', 'n-project-gg-paused': 's6inZzkZmiI/2', 'n-roblox-ftc': 'oNeXwFxNr-s/2',
+    'n-stalker-2-ps5-mods': 'https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg', 'n-silksong-steelslayer': 'CEJm5_Rj8VY/0', 'n-first-light-sequel': (3768760, 6), 'n-ea-savvy': (2807960, 8),
     'n-what-is-fps': (730, 4), 'n-ssd-or-hdd': (621060, 5)}
 
 games = {}

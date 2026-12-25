@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-25T02:59Z",
+"at": "2026-12-25T04:01Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -171,7 +171,7 @@ const UPDATES = {
   "arc-raiders": [[1797933692, "Store Update 2.11.0", "1852363463750811", "2.11.0"], [1797329008, "Store Update 2.10.0", "1851729137132783", "2.10.0"], [1796724112, "Live Update 2.9.0", "1851095567590646", "2.9.0"]],
   "the-finals": [[1798106421, "Update 12.9.0", "1852363463758763", "12.9.0"], [1797501673, "Update 12.8.0", "1852363463728594", "12.8.0"], [1797411561, "Hotfix 12.7.1", "1852363463723721", "12.7.1"]],
   "marvel-rivals": [[1798101702, "Marvel Rivals Version 20261224 Patch Notes", "1852363463758542", ""], [1797494014, "Marvel Rivals Version 20261217 Patch Notes", "1852363463728175", ""], [1796897641, "Season 11.5: Dracula Joins the Roster // Dev Vision Vol. 24 | Marvel Rivals", "1851729137113923", "11.5"]],
-  "where-winds-meet": [[1795787510, "Version 2.4 Patch Notes: Optimizations and Bug Fixes (November 27)", "1850460852989719", "2.4"], [1795611560, "Version 2.4 [Across Autumn Waters] Update Overview (Nov 26)", "1850460852981100", "2.4"], [1794494804, "Version 2.4 Path Balance Adjustment Announcement (November 13)", "1849192144183200", "2.4"]],
+  "where-winds-meet": [[1798169356, "[Blossoms in Bloom] Version 2.5.2 Update Overview - December 25", "1852363463761462", "2.5.2"], [1795787510, "Version 2.4 Patch Notes: Optimizations and Bug Fixes (November 27)", "1850460852989719", "2.4"], [1795611560, "Version 2.4 [Across Autumn Waters] Update Overview (Nov 26)", "1850460852981100", "2.4"]],
   "crimson-desert": [[1797507389, "Patch Notes Version 2.07.03", "1852363463728956", "2.07.03"], [1797487456, "Patch Notes Version 2.07.02", "1852363463727849", "2.07.02"], [1796978593, "Patch Notes Version 2.07.01", "1851729137118370", "2.07.01"]],
   "tomb-raider-2": [[1664300134, "Update notes for Sept. 27, 2022", "4589754330750919400", ""], [1638885797, "[07-12-2021] PC Patch Notes for patch Rise of the Tomb Raider, build 1.0. 1027.0", "4224936215402025500", "1.0"], [1637682872, "[23-11-2021] PC Patch Notes for patch Rise of the Tomb Raider, build 1.0. 1026.0", "4227187225810902451", "1.0"]],
   "tomb-raider-3": [[1689202077, "July 12th, 2023 Update", "5124582150179610222", ""], [1674603979, "Jan. 24th, 2023 Update", "5035622109503620908", ""], [1664578234, "Sep. 30, 2022 Update", "4588629064115717593", ""]],

@@ -450,7 +450,7 @@
     const watch = (WATCH[g.id] || []).map(([x, lang, id, n, some], i) => {
       const old = WATCHED[id.slice(0, 11)], left = old && old.at[old.id];
       return `<li><a href="#v-${i}-${g.id}"><span class="play">${pic(g.id)}</span><span><b>${who(x)}${tag(lang)}</b>
-      <small>${[lang === "no" && SPOKEN.no[L], n && countParts(n), !INSIDE && "<bdi>YouTube</bdi>"].filter(Boolean).join(comma()) || t("oneVideo")}</small>${some ? `<small>${t("someOf")}</small>` : ""}
+      <small>${[lang === "no" && SPOKEN.no[L], n && countParts(n), !INSIDE && "<bdi>YouTube</bdi>"].filter(Boolean).join(comma()) || t("oneVideo")}</small>${some ? `<small>${t(some === "online" ? "netOnly" : "someOf")}</small>` : ""}
       ${old ? `<small class="back">${t("goOn")}: ${[n && `${t("part")} ${num(old.i + 1)}`, left > 0 && clock(left)].filter(Boolean).join(comma()) || t("again")}</small>` : ""}</span></a></li>`;
     });
     const stars = (STARS[g.id] || []).map(([x, job, id, lang = "en"]) => out(/^http/.test(id) ? id : `https://www.youtube.com/@${id}`, `<b>${who(x)}${tag(lang)}</b><small>${JOBS[job][L]}${comma()}<bdi>${/twitch/.test(id) ? "Twitch" : "YouTube"}</bdi></small>`));
@@ -505,7 +505,7 @@
       <div class="stage"><div id="player"></div></div>
       <div class="about"><p id="now" aria-live="polite"></p><p id="oops" class="note" hidden>${t("oops")}</p>
         <div class="keys">${n ? `<button data-go="-1">${t("before")}</button><button data-go="1">${t("after")}</button>` : ""}<button id="big" hidden>${t("bigger")}</button><a id="tube" target="_blank" rel="noopener">${t("onTube")}</a></div>
-        ${INSIDE ? "" : `<p class="note">${t("outside")}</p>`}${some ? `<p class="note">${t("someOf")}</p>` : ""}</div>
+        ${INSIDE ? "" : `<p class="note">${t("outside")}</p>`}${some ? `<p class="note">${t(some === "online" ? "netOnly" : "someOf")}</p>` : ""}</div>
       ${n ? `<div class="all"><h2>${t("allParts")} <small>${num(n)}</small></h2><div id="parts"></div></div>` : ""}
     </div></section>`;
 

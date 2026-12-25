@@ -17,10 +17,10 @@ for (const id in d.UPDATES.list) for (const x of d.UPDATES.list[id]) need(/^(\d+
   const keys = fs.readFileSync(path.join(root, "text.js"), "utf8").split(/^const /m).map(part => [...part.matchAll(/^  "?([\w-]+)"?: +\[/gm)].map(m => m[1]));
   for (const list of keys) list.forEach((k, i) => need(list.indexOf(k) === i, `text.js: ${k} is there twice`));
 }
-for (const id in d.WATCH) for (const [who, lang, video, n] of d.WATCH[id]) {
+for (const id in d.WATCH) for (const [who, lang, video, n, some] of d.WATCH[id]) {
   const parts = (d.PARTS[lang] || {})[video.slice(0, 11)];
   need(/^[\w-]{11}(&list=[\w-]+)?$/.test(video), `${id}: video of ${who}`); need(ids.has(id), `${id}: videos without a game`);
-  need(!n || parts, `${id}: parts of ${who}`); need(!parts || parts.every(p => /^[\w-]{11}$/.test(p[0])), `${id}: a part of ${who}`);
+  need(!some || some === "part" || some === "online", `${id}: ${some} of ${who}`); need(!n || parts && parts.length === n, `${id}: parts of ${who}`); need(!parts || parts.every(p => /^[\w-]{11}$/.test(p[0])), `${id}: a part of ${who}`);
 }
 for (const g of games) {
   need(d.GENRES[g.genre], `${g.id}: genre`); need(four(d.INTRO[g.id]), `${g.id}: intro`); need(d.AKA[g.id], `${g.id}: aka`); need(d.MODE[g.id], `${g.id}: mode`);

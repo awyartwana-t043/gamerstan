@@ -16,6 +16,8 @@ newest posts of Xbox and PlayStation update themselves every hour (`tools/update
 
 ## Steps
 1. `git pull` on `main`. Run `python3 tools/update.py` (about a minute).
+   Then run `python3 tools/creators.py`: it adds the new FC 27 streams of Ranjo (ڕەنجۆ) to `watch.js` and `parts-*.js` by itself. Do this every day, also when there is no news.
+   Read what it prints. When it added something, name it in your last sentences to the user. When YouTube does not answer, go on without it.
 2. **Patch notes** -> `patches.js`. `python3 tools/update.py --notes 8 --max=5000` prints official notes that are not explained yet, most played games first.
    Explain up to 8 of them: one sentence (`sum`) and 2 to 5 changes that matter to a player (`list`), each in four languages with the same number of lines.
    Skip notes with nothing in them for players. The key is the one that is printed. Newest first. Keep at most the 3 newest of each game.

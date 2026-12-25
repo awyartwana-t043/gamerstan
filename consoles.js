@@ -1,7 +1,7 @@
 /* PlayStation و Xbox: یارییەکانی ئەم مانگە، ئەوانەی دەڕۆن، داشکاندن و نوێکردنەوەی سیستم. هەر مانگێک نوێ دەکرێتەوە.
    games: [ناو، تێبینی (ئامێر یان بەروار)، ژمارەی یارییەکە لەم سایتەدا (ئەگەر هەبێت)]        src: سەرچاوە            */
 const CONSOLES = {
-  ps: { name: "PlayStation", img: "god-of-war", checked: "2026-12-24",
+  ps: { name: "PlayStation", img: "god-of-war", checked: "2026-12-25",
     blocks: [
       { title: ["یارییەکانی مانگ لە PS Plus", "یاریێن مەهێ ل PS Plus", "ألعاب الشهر على PS Plus", "PS Plus games of the month"],
         text: ["بۆ هەموو ئەندامانی PS Plus، تا 4ی کانوونی دووەم. کە وەرتگرتن، تا ئەندام بیت دەمێننەوە.", "بۆ هەمی ئەندامێن PS Plus، هەتا 4ێ کانوینا دووێ. دەمێ تە وەرگرتن، هەتا ئەندام بی دمینن.", "لكل مشتركي PS Plus حتى 4 كانون الثاني. تبقى لك ما دمت مشتركًا.", "For every PS Plus member until 4 January. Once claimed, they stay as long as you are a member."],
@@ -28,7 +28,7 @@ const CONSOLES = {
           ["Child accounts can now play PS5 games from the cloud if they have PS Plus Premium.", "Parents set the playing time in the PlayStation Family app.", "The quick menu has a new design, and there are more accessibility settings."]],
         src: ["PlayStation Blog", "https://blog.playstation.com/2026/12/07/playstation-portal-update-brings-cloud-streaming-for-child-accounts-redesigned-quick-menu-more/"] },
     ] },
-  xbox: { name: "Xbox", img: "gears-1", checked: "2026-12-24",
+  xbox: { name: "Xbox", img: "gears-1", checked: "2026-12-25",
     blocks: [
       { title: ["نوێ لە Game Pass", "نوی ل Game Pass", "جديد Game Pass", "New on Game Pass"],
         text: ["ئەوانەی لە کانوونی یەکەم هاتن. لیستی داهاتوو لە کانوونی دووەم ڕادەگەیەنرێت.", "ئەوێن ل کانوینا ئێکێ هاتین. لیستا بهێت ل کانوینا دووێ دهێتە ڕاگەهاندن.", "ما وصل في كانون الأول. وتُعلن القائمة التالية في كانون الثاني.", "What arrived in December. The next list is announced in January."],

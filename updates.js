@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-25T06:00Z",
+"at": "2026-12-25T07:21Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -162,7 +162,7 @@ const UPDATES = {
   "naruto-storm-4": [[1486111834, "Road to Boruto and 60 FPS now available!", "4249665521682728459", ""], [1462808692, "DLC 3 Language fix - 09/05", "4249665521682728917", ""], [1462261599, "DLC 3 Patchnotes - May 2nd", "4249665521682729036", ""]],
   "inzoi": [[1797472889, "[v0.12.3] Hotfix Details", "1852363463727223", "0.12.3"], [1796720773, "[v0.12.2] Hotfix Details (Additional Notice on December 9)", "1851095567590503", "0.12.2"], [1796364744, "[v0.12.1] Hotfix Patch Notice", "1851095567576566", "0.12.1"]],
   "wukong": [[1768377461, "Black Myth: Wukong 1.0.21.23831 Patch Notes", "1821922921809932", "1.0.21.23831"], [1760601538, "Black Myth: Wukong 1.0.20.22023 Patch Notes", "1813674388930575", "1.0.20.22023"], [1744876915, "Black Myth: Wukong 1.0.16.18901 Patch Notes", "1797185861631543", "1.0.16.18901"]],
-  "death-stranding-2": [[1782993630, "DEATH STRANDING 2: ON THE BEACH - PC Patch 1.10", "1836506165567840", "1.10"], [1781179299, "DEATH STRANDING 2: ON THE BEACH - PC Patch 1.9", "1835236783560140", "1.9"], [1779976365, "DEATH STRANDING 2: ON THE BEACH - PC Patch 1.8", "1833968530888232", "1.8"]],
+  "death-stranding-2": [[1782993630, "DEATH STRANDING 2: ON THE BEACH - PC Patch 1.10", "1836506165567840", "1.10"], [1781179299, "DEATH STRANDING 2: ON THE BEACH - PC Patch 1.9", "1835236783560140", "1.9"]],
   "first-light": [[1797416027, "Game Update 1.4.1", "1852363463723987", "1.4.1"], [1796904996, "You Only Live Once Free DLC | Version 1.4.0", "1851729137114287", "1.4.0"]],
   "heavy-rain": [[1595493526, "Heavy Rain update: improvement of Simplified Chinese", "3978319116835573629", ""]],
   "dying-light-2": [[1796907649, "Winter Update is here! – 1.31 – Dying Light 2: Stay Human", "1851729137114409", "1.31"]],

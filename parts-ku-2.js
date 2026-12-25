@@ -127,5 +127,7 @@ Object.assign(PARTS.ku ||= {}, {
 "_r42igZddcw": [["_r42igZddcw","COD BO2 Sniper live commentary using Ballista by Meer Omar",798],["_6IIBeBwNg4","Black Ops 2 \" AN-94\" Multiplayer Gameplay ( free for all ) by Meer Omar",401],["MxsEnkDBdSs","COD Black Ops 2 multiplayer ( MP7 ) Nuketown by Meer Omar",511],["hEpqw1deTPM","\"PISTOL ONLY LODESTAR'' Black Ops2 Challenge #1 (COD BO2 Multiplayer Gameplay) by Meer…",864],["3MJVeUjdGmg","\"TAC-45\" Pistol (COD Black Ops 2 ) Gameplay",484],["YAo9_RsE_Pk","\"Pistol Only\" Free For All Challenge #2 ( COD BO2 )",565]],
 "-5DiYAbjEYw": [["-5DiYAbjEYw","Indiana Jones and the Great Circle Game play part 1",3194],["UQGFlJOxgDM","Indiana Jones and the Great Circle Game play part 2",7937]],
 "n7KjU8-aI0A": [["n7KjU8-aI0A","گەڕان بەشوێن گەنجینەکەی هێنری ئەڤێری",10205],["Yx1eerfieQU","دووانزە تەوەرکەی میدسگارد و گوڕەکەی هینری ئڤیری",10001],["gYa9T_ZTeD4","دەکریت هەموو ئەمانە درۆیکبن سام",9377],["Lx_Qnfc2Ilc","باەڕم ناکرد کۆتایی تۆماس و ئەڤیری بەو شیوازەبیت",10526]],
-"VQjLZh-SLD0": [["VQjLZh-SLD0","یاری و پاک چەور",7401],["U4Pp7C4Skkc","یاری و پاک چەور",4084],["MOBSqghYstY","یاری draft",7969],["j0okhvnmQis","FUT CHAMPS",10387],["egubyxhL26s","DRAFTS",6048]]
+"VQjLZh-SLD0": [["VQjLZh-SLD0","یاری و پاک چەور",7401],["U4Pp7C4Skkc","یاری و پاک چەور",4084],["MOBSqghYstY","یاری draft",7969],["j0okhvnmQis","FUT CHAMPS",10387],["egubyxhL26s","DRAFTS",6048]],
+"ZPugr8HU2Fg": [["ZPugr8HU2Fg","هاو هاو چیرۆکە عەجیبەکە بزانین چ حەربێکە",8877],["DA8zn6TACrE","بەرە و کۆتای ئەڕۆین بە هاڕدەکەی",13188],["ECuxN7_v9iw","دوای خیانەتەکە ، کۆتاییەکی چاوەڕوان نەکراو",4800]],
+"JzlrHHACLtk": [["JzlrHHACLtk","چیرۆکی یاری",7863],["iZ7xUVwQfzE","چیرۆکی یاری - بەردەوام",1271],["v0au2Yr_-rs","کۆتایی چیرۆکەکە",8548]]
 });

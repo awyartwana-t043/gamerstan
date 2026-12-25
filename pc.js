@@ -14,6 +14,7 @@ const PC = {
   "max-payne-1": {"min": ["450MHz AMD / Intel Processor", "16MB Direct3D Compatible Graphics Card", "96 MB (128 MB or greater recommended)", ""]},
   "max-payne-2": {"min": ["1Ghz PIII / Athlon or 1.2Ghz Celeron / Duron processor", "32MB AGP graphics card with hardware transform & lighting support", "256MB", ""]},
   "fc-27": {"min": ["AMD Ryzen 5 1600 or Intel Core i5 6600k", "AMD RX 570 or Nvidia GTX 1050 Ti", "8 GB", "100 GB"], "rec": ["AMD Ryzen 7 2700X or Intel Core i7 6700", "AMD RX 5600 XT or Nvidia GTX 1660", "12 GB", "100 GB"]},
+  "fc-26": {"min": ["AMD Ryzen 5 1600 or Intel Core i5 6600k", "AMD RX 570 or Nvidia GTX 1050 Ti", "8 GB", "100 GB"], "rec": ["AMD Ryzen 7 2700X or Intel Core i7 6700", "AMD RX 5600 XT or Nvidia GTX 1660", "12 GB", "100 GB"]},
   "battlefield-6": {"min": ["Intel Core i5-8400, AMD Ryzen 5 2600", "Nvidia RTX 2060, AMD Radeon RX 5600 XT 6GB, Intel Arc A380", "16 GB", "55 GB"], "rec": ["Intel Core i7-10700, AMD Ryzen 7 3700X", "Nvidia RTX 3060Ti, AMD Radeon RX 6700-XT, Intel Arc B580", "16 GB", "80 GB"]},
   "apex": {"min": ["AMD FX 4350, Intel Core i3 6300", "AMD Radeon HD 7790 (2 GB), NVIDIA GeForce GTX 950", "6 GB", "75 GB"], "rec": ["Ryzen 5 CPU", "AMD Radeon R9 290, NVIDIA GeForce GTX 970", "8 GB", "75 GB"]},
   "it-takes-two": {"min": ["Intel Core i3-2100T or AMD FX 6100", "Nvidia GeForce GTX 660 or AMD R7 260x", "8 GB", "50 GB"], "rec": ["Intel Core i5 3570K or AMD Ryzen 3 1300x", "Nvidia GeForce GTX 980 or AMD R9 290X", "16 GB", "50 GB"]},

@@ -24,7 +24,7 @@ data = open(os.path.join(root, 'data.js'), encoding='utf8').read()
 # Which pictures to use: first the wide one, then (Steam only) the three below it
 PICK = {
     'fortnite': [0],
-    'gta-5': [0, 2, 7, 10], 'rdr-2': [3, 4, 1, 2], 'fc-27': [4, 1, 6, 5], 'battlefield-6': [5, 2, 4, 7],
+    'gta-5': [0, 2, 7, 10], 'rdr-2': [3, 4, 1, 2], 'fc-27': [4, 1, 6, 5], 'fc-26': [10, 9, 0, 5], 'battlefield-6': [5, 2, 4, 7],
     'apex': [1, 3, 4, 0], 'it-takes-two': [4, 0, 6, 5], 'cod-mw4': [7, 1, 8, 3], 'ac-black-flag': [5, 9, 6, 2],
     'ac-shadows': [4, 1, 6, 2], 'ac-valhalla': [0, 2, 1, 3], 'r6-siege': [2, 1, 0, 7], 'god-of-war': [10, 1, 8, 4],
     'last-of-us-2': [0, 11, 9, 10], 'spider-man-2': [4, 10, 8, 2], 'tsushima': [1, 6, 5, 3], 'witcher-3': [0, 3, 2, 10],

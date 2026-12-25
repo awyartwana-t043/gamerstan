@@ -7,7 +7,7 @@
    STARS: [ناو، جۆر، ناوی کەناڵ لە YouTube یان لینکی تەواو، زمان (ئەگەر ئینگلیزی نەبێت)]   جۆر: yt یوتوبەر، live ستریمەر، pro یاریزانی پیشەیی، ex پیشەیی پێشوو
           (لە کانوونی یەکەمی 2026 دا پشکنراون)                                                          */
 const MODE = {
-  "gta-6": "story", "gta-5": "both", "rdr-2": "both", "fc-27": "multi", "battlefield-6": "both", "apex": "multi", "it-takes-two": "coop",
+  "gta-6": "story", "gta-5": "both", "rdr-2": "both", "fc-27": "multi", "fc-26": "multi", "battlefield-6": "both", "apex": "multi", "it-takes-two": "coop",
   "cod-mw4": "both", "cod-bo6": "both", "ac-black-flag": "story", "ac-shadows": "story", "ac-valhalla": "story", "r6-siege": "multi",
   "mario-kart-8": "multi", "animal-crossing": "multi", "zelda-botw": "story", "zelda-totk": "story", "mario-odyssey": "story",
   "god-of-war": "story", "last-of-us-2": "story", "spider-man-2": "story", "tsushima": "both", "witcher-3": "story", "cyberpunk-2077": "story",
@@ -44,6 +44,7 @@ const MODE = {
 };
 const WHO = {
   peshawa: ["پێشەوا بەرزنجی", "پێشەوا بەرزنجی", "بيشوا برزنجي", "Peshawa Barznji"],
+  ranjo:   ["ڕەنجۆ", "ڕەنجۆ", "رنجو", "Ranjo"],
   hama:    ["حەمە کوردش", "حەمە کوردش", "حمه كوردش", "HaMa Kurdish"],
   agn:      ["شبكة العاب العرب", "شبكة العاب العرب", "شبكة العاب العرب", "Arab Games Network"],
   mlzlz:    ["ملزلز", "ملزلز", "ملزلز", "MLZLZ"],
@@ -55,7 +56,8 @@ const WATCH = {
   "gta-6": [["peshawa", "ku", "BFsO61EcPp4&list=PLHs3AuWQQBlg", 40], ["hama", "ku", "XWA7h5x-Ym4&list=PLTGzEYs631j0", 5], ["Kraken Gaming", "ku", "lDm7JOHtcKo&list=PLImX6c_fL7aQ", 13, "part"], ["jacksepticeye", "en", "uZGnqBLC60Y&list=PLJXjZm3aS974", 13], ["mlzlz", "ar", "FPwTUVi7Qk4&list=PLfDAmKMpYgEw", 20]],
   "gta-5": [["peshawa", "ku", "nYMOpLRu6lg&list=PL95xZFPtsBMIV10xiSTEj26ucwzPmpylw", 21], ["hama", "ku", "Cjg3vmnMHnI&list=PLF35wDMg8Ah4", 14], ["KG Plays", "ku", "8bGTauJYlH8&list=PLDgMucD1uO5GjBw0XLlpm8HAcUO8Vvh3j", 8], ["theRadBrad", "en", "Vncf_9LLagc&list=PLs1-UdHIwbo6FOXUnpXeVT_J6Y7GkrCjZ", 74], ["agn", "ar", "V6Byn3xvv5M&list=PLkrDIPt2-OL377gTqHwVWzsOCvEWbAeyO", 25]],
   "rdr-2": [["peshawa", "ku", "Oq2oV7FtNNY&list=PL95xZFPtsBMKBNwbGkFgZDN_OHwZ10C5_", 31], ["hama", "ku", "m1OkFrPBq5E&list=PLkO1HQuffuAPTbtcQN_cH9Bycdl08ctcx", 11, "part"], ["Ashkan Games", "ku", "R2fzHRSjvfc&list=PL5bij4xSl9JUlG8_o4fIV_UJjMdAwm_gG", 11, "part"], ["theRadBrad", "en", "GU5vd5Z28UQ&list=PLs1-UdHIwbo76pqg3nCFYzgEJ1E65lidS", 83], ["YassPlays", "ar", "98TGUawtjqk&list=PLKBichqIpPt5tad_THxibrew0vYnS87M_", 80]],
-  "fc-27": [["peshawa", "ku", "bgbt_lOvcY8", 3]],
+  "fc-27": [["ranjo", "ku", "VQjLZh-SLD0", 5], ["peshawa", "ku", "bgbt_lOvcY8", 3], ["hama", "ku", "5jb00sJZc4Y", 9], ["TBJZLPlays", "en", "dMeONskYuoc&list=PLMe2KUd9r5N8", 7], ["agn", "ar", "NxuIETSutkQ&list=PLK4iI0xfDji0", 12]],
+  "fc-26": [["ranjo", "ku", "aqYI1cVcFJk", 3], ["peshawa", "ku", "fliqsUz8zrQ&list=PLeQh8_aC6IyE", 9], ["hama", "ku", "Qt0fO8uJULI", 3], ["TBJZLPlays", "en", "aqY4u9c5gxE&list=PLNz1Bh9QbHAGtoQZ1-qFJ2DsBq0za2Z_J", 11], ["agn", "ar", "Ar7SK4eZ5GI&list=PLkrDIPt2-OL0pA7A3hAEIRKlcRVnEwuyk", 5]],
   "battlefield-6": [["peshawa", "ku", "YlEBsP2Lxoc", 0, "part"], ["CreVoo Kurdish", "ku", "ozIBZNXub24&list=PLDRbn4kr8RjzFEDqBvePoCop6KWpOf4FW", 8], ["theRadBrad", "en", "Rq3ALerOpxo&list=PLs1-UdHIwbo4ZT-xH2er1jvMnQKTyLRBH", 4], ["GAMER SNACK", "ar", "IZU1ghG3R68&list=PLIG1QggLVq8kjZdNQrrs0bbkwEnYfvMVR", 2], ["House of Monsters Gaming", "no", "-a5LCeQHs50"]],
   "apex": [["Ashkan Games", "ku", "YBQ9ZNhiOik"], ["AKA AssassiN", "ku", "fI4KU8mov7o"], ["Kurd Gamer", "ku", "CIoVaH4C6b4"]],
   "it-takes-two": [["hama", "ku", "2B40mj1Us4k", 0, "part"], ["AKA AssassiN", "ku", "JIX_5Pfi84M", 0, "part"], ["Tony Statovci", "en", "I-xBuctB44A&list=PL-3qOWxWQiRPNQ41ak2yBxK8ROmbW0QFm", 11], ["BanderitaX", "ar", "1FdHpIGxM0A&list=PLIgIg0YYIzuw8O0zP-oJIpPc61Py3DX6o", 6], ["Gamer's Little Playground", "no", "UDyJal3GT0w"]],
@@ -480,7 +482,8 @@ const WATCH = {
 };
 const STARS = {
   "gta-5": [["peshawa", "yt", "peshawabarznji", "ku"], ["KEA TAYLOR Kurdish", "yt", "KeaTaylorKurdish", "ku"], ["Typical Gamer", "live", "TypicalGamer"], ["MrBossFTW", "yt", "MrBossFTW"], ["DarkViperAU", "live", "DarkViperAU"], ["agn", "yt", "ArabGamesNetwork", "ar"]],
-  "fc-27": [["hama", "yt", "HaMaKurdish", "ku"], ["AuzioMF", "live", "AuzioMF"], ["Nick28T", "yt", "Nick28T"], ["DjMaRiiO", "yt", "DjMaRiiO", "es"], ["agn", "yt", "ArabGamesNetwork", "ar"]],
+  "fc-27": [["ranjo", "yt", "GhostMan19971", "ku"], ["hama", "yt", "HaMaKurdish", "ku"], ["AuzioMF", "live", "AuzioMF"], ["Nick28T", "yt", "Nick28T"], ["DjMaRiiO", "yt", "DjMaRiiO", "es"], ["agn", "yt", "ArabGamesNetwork", "ar"]],
+  "fc-26": [["ranjo", "yt", "GhostMan19971", "ku"], ["hama", "yt", "HaMaKurdish", "ku"], ["AuzioMF", "live", "AuzioMF"], ["Nick28T", "yt", "Nick28T"], ["DjMaRiiO", "yt", "DjMaRiiO", "es"], ["agn", "yt", "ArabGamesNetwork", "ar"]],
   "battlefield-6": [["KurdCast", "yt", "KurdCast", "ku"], ["jackfrags", "yt", "jackfrags"], ["Stodeh", "live", "Stodeh"], ["Ravic", "yt", "ravic"]],
   "apex": [["ImperialHal", "pro", "https://www.twitch.tv/imperialhal__"], ["iiTzTimmy", "live", "iiTzTimmy"], ["aceu", "live", "aceu"], ["Faide", "live", "Faide"], ["BanderitaX", "yt", "BanderitaX", "ar"]],
   "cod-mw4": [["Scump", "ex", "https://www.twitch.tv/scump"], ["HusKerrs", "live", "HusKerrs"], ["TheXclusiveAce", "yt", "TheXclusiveAce"], ["JGOD", "yt", "JGOD"]],

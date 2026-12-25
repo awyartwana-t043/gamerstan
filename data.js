@@ -55,6 +55,7 @@ const COMPANIES = [
 
   { id: "ea", name: "EA", land: "us", games: [
     { id: "fc-27", name: "EA Sports FC 27", date: "2026-09-25", on: "PS4, PS5, Xbox One, Xbox Series X|S, PC, Switch, Switch 2", genre: "sport", rating: 74, mc: "ea-sports-fc-27", steam: [4080220], awards: [] },
+    { id: "fc-26", name: "EA Sports FC 26", date: "2025-09-26", on: "PS4, PS5, Xbox One, Xbox Series X|S, PC, Switch, Switch 2", genre: "sport", rating: 77, mc: "ea-sports-fc-26", steam: [3405690], awards: [] },
     { id: "battlefield-6", name: "Battlefield 6", date: "2025-10-10", on: "PS5, Xbox Series X|S, PC", genre: "shooter", rating: 83, mc: "battlefield-6", steam: [2807960],
       sales: [7, "sold", "2025-10-16", "https://news.ea.com/press-releases/press-releases-details/2025/Battlefield-6-Shatters-Records-Becoming-the-Biggest-Launch-in-Franchise-History/default.aspx", "over"],
       awards: [[TGA, 2025, ["audio"]]] },
@@ -1121,7 +1122,7 @@ const COMPANIES = [
 /* ناوی تر بۆ گەڕان: کوردی، عەرەبی و کورتکراوە */
 const AKA = {
   "gta-6": "gta vi 6 جی تی ئەی ٦ شەش جتا قراند", "gta-5": "gta v 5 جی تی ئەی ٥ پێنج جتا قراند", "rdr-2": "rdr2 rdr ڕێد دێد رید دید کاوبۆی",
-  "fc-27": "fifa fc27 فیفا تۆپی پێ تەپا پێ فوتبۆڵ كرة", "battlefield-6": "bf6 باتڵفیڵد باتلفیلد", "apex": "ئەیپێکس ايبكس", "it-takes-two": "ئیت تەیکس توو",
+  "fc-26": "ea fifa fc26 fifa26 فیفا ئێف سی ٢٦ فيفا اف سي تۆپی پێ تەپا پێ فوتبۆڵ كرة", "fc-27": "ea fifa fc27 fifa27 ئێف سی ٢٧ فيفا اف سي فیفا تۆپی پێ تەپا پێ فوتبۆڵ كرة", "battlefield-6": "bf6 باتڵفیڵد باتلفیلد", "apex": "ئەیپێکس ايبكس", "it-takes-two": "ئیت تەیکس توو",
   "cod-mw4": "cod mw4 warzone کۆڵ ئۆف دیوتی كول اوف ديوتي", "cod-bo6": "cod bo6 warzone کۆڵ ئۆف دیوتی كول اوف ديوتي بلاک ئۆپس", "ac-black-flag": "ac ئەساسنز کرید اساسن کوژەر",
   "ac-shadows": "ac ئەساسنز کرید اساسن سامورای", "ac-valhalla": "ac ئەساسنز کرید اساسن ڤایکینگ", "r6-siege": "r6 ڕەینبۆ سیکس رينبو", "mario-kart-8": "mk8 ماریۆ کارت ماريو",
   "animal-crossing": "acnh ئەنیماڵ کرۆسینگ", "zelda-botw": "botw legend زێڵدا زيلدا", "zelda-totk": "totk legend زێڵدا زيلدا", "mario-odyssey": "ماریۆ ئۆدیسی ماريو",

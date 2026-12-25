@@ -135,5 +135,6 @@ Object.assign(PARTS.ku ||= {}, {
 "hjavugSOWDE": [["hjavugSOWDE","Dark Souls 3 #1 - دەستپێکردنی گەشتێکی سەخت",1553],["s3ChEdfYCLA","Dark Souls 3 #2 - Secrets! | چەند نهێنیەک وە بەردەوامبونمان",1083]],
 "_hiziHw-UE0": [["_hiziHw-UE0","GTA Vice City هەر مردم لە پێکەنینا و ماڵئاوا",1209],["66BwT8OeHA0","GTA VICE CITY DEFINITIVE EDITION - گەران بە ناو یاریەکە",938]],
 "njEtImvPhqM": [["njEtImvPhqM","BO4 Blackout یەکەم بردنەوەم لە",758],["4_iQ7YesuHs","COD BO4 پێداچونەوەی یاری",963]],
-"nkg1wy6ySpY": [["nkg1wy6ySpY","Microsoft Flight Simulator 2020 لە هەولێرەوە بۆ سلێمانی",1531],["64ZnCjsqHdI","Microsoft Flight Simulator 2020 KURDISTAN کەرکووک بۆ بادینان",1799],["GXdOwTQwkmM","Microsoft Flight Simulator مۆدی فڕۆکەی سەربازی سی ١٧ بۆ وەزارەتی پێشمەرگە ~ لە سلێمانی…",1989]]
+"nkg1wy6ySpY": [["nkg1wy6ySpY","Microsoft Flight Simulator 2020 لە هەولێرەوە بۆ سلێمانی",1531],["64ZnCjsqHdI","Microsoft Flight Simulator 2020 KURDISTAN کەرکووک بۆ بادینان",1799],["GXdOwTQwkmM","Microsoft Flight Simulator مۆدی فڕۆکەی سەربازی سی ١٧ بۆ وەزارەتی پێشمەرگە ~ لە سلێمانی…",1989]],
+"fliqsUz8zrQ": [["fliqsUz8zrQ","بە ئۆنڵاین یاری ئەکەم شەڕە گۆڵە",1310],["Y2gWdSsVhXs","ڕۆناڵدۆی دیاردە ئاگرە ئاگر",1412],["wKdAZvW6KUs","براگیان ئەمە گۆڵی لێناکرێت",1327],["Wuo1SckJogA","هەی لەوە مردم خۆ ترسا ڕایکرد",1121],["Cw5LNbXQKY8","خراپ دۆڕام",1911],["WGfDzyEULog","بەقوەترین یاری",910],["gQ4T2CWW4f4","بە دۆڕان ڕازی نابم شەڕە گۆڵە",2056],["yowDMiox0ts","بێتامترین یاریزان یاریم لەگەڵ کردبێت",1674],["Isn7RUNOO9o","مردم دوو یاری یەک لە یەک هەزەلیتر",2129]]
 });

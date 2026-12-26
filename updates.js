@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-26T14:45Z",
+"at": "2026-12-26T15:44Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -228,7 +228,7 @@ const UPDATES = {
   "valorant": [[1796133600, "VALORANT Patch Notes 13.11", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11", "13.11"], [1794319200, "VALORANT Patch Notes 13.10", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-10", "13.10"], [1793106000, "VALORANT Patch Notes 13.09", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-1309", "13.09"]],
   "minecraft": [[1798043100, "Minecraft Dungeons - 1.17.3 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51397591475469-Minecraft-Dungeons-1-17-3-Changelog", "1.17.3"], [1797980123, "Minecraft Dungeons - 1.17.2 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51380959204365-Minecraft-Dungeons-1-17-2-Changelog", "1.17.2"], [1797248617, "Minecraft: Bedrock Edition 26.71 Hotfix Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog", "26.71"]]
 },
-"epic": [["DEATHLOOP", 1798214400, 1798300800], ["Mystery Game 11 - Holiday Sale 2026", 1798300800, 1798387200]],
+"epic": [["DEATHLOOP", 1798214400, 1798300800], ["UNBEATABLE", 1798300800, 1798387200], ["Mystery Game 12 - Holiday Sale 2026", 1798387200, 1798473600]],
 "wire": [
  [
   1798146000,

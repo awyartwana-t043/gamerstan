@@ -69,7 +69,7 @@ PICK = {
 APP = {'rocket-league': '252950', 'cod-bo6': '', 'uncharted-ll': ''}
 
 # Steam has no good cover for these, so a part of the wide picture is used
-COVER = {'warzone': '@.8', 'prototype': '@.55', 'ark': '@.5', **{g: 'metacritic' for g in ('ac-revelations', 'ac-3', 'pop-sands', 'pop-warrior', 'splinter-cell', 'mk-9', 'watch-dogs-1', 'fnaf-1')}}
+COVER = {'warzone': '@.8', 'prototype': '@.55', 'ark': '@.5', 'ac-3': 'steam:208480', **{g: 'metacritic' for g in ('ac-revelations', 'pop-sands', 'pop-warrior', 'splinter-cell', 'mk-9', 'watch-dogs-1', 'fnaf-1')}}
 
 # GTA VI is not on Steam and Metacritic only has a tiny cover: Rockstar's own screenshots, and the cover from a frame of its cover video
 # (video/frame, and the part of it to keep: left, top, right, bottom). Order: wide picture, then the screenshots
@@ -152,7 +152,7 @@ TRAILER = {
     'clash-of-clans': (['wXjS-20nlEg/1', 'wXjS-20nlEg/2', 'XH3Xu1-cvII/2', 'XH3Xu1-cvII/1'], ''),
     'clash-royale': (['Dgh2y5C_Xf0/1', 'HAB6OPF9EhQ/3', 'Dgh2y5C_Xf0/2'], ''),
     'brawl-stars': (['CaryjOdYFa0/2', 'CaryjOdYFa0/3', 'Fik4Rp6S1Bs/1'], ''),
-    'roblox': (['eAvXhNlO-rA/3', 'sme76WoJ_-U/0', 'sme76WoJ_-U/2', 'eAvXhNlO-rA/2'], ''),
+    'roblox': (['eAvXhNlO-rA/3', 'sme76WoJ_-U/0', 'sme76WoJ_-U/2', 'eAvXhNlO-rA/2'], 'sme76WoJ_-U/0@.5'),
     'midnight-club-3': (['FPhyhAM41K8/1', 'FPhyhAM41K8/2', 'FPhyhAM41K8/3', 'eivnVc7yWuY/1'], ''),
     'nfs-most-wanted': (['JdkZaxGD4tY/0', 'f7PizLICibk/1', 'JdkZaxGD4tY/3', 'JdkZaxGD4tY/1'], ''),
     'nfs-underground-2': (['M4hwG0NujpI/0', 'M4hwG0NujpI/2', 'UJ9cbWoLyuI/1'], ''),
@@ -304,7 +304,8 @@ def one(gid):
         n = 0
         if app:
             shots, cover = steam(app); order = PICK.get(gid, [0, 1, 2, 3])
-            wide = trim(picture(shots[order[0]])); cover = whole(metacritic(slug, None)[1]) if COVER.get(gid) == 'metacritic' else part(wide, COVER[gid]) if gid in COVER else picture(cover) if cover else wide
+            wide = trim(picture(shots[order[0]])); at = COVER.get(gid, '')
+            cover = whole(metacritic(slug, None)[1]) if at == 'metacritic' else picture(f'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{at[6:]}/library_600x900_2x.jpg') if at[:6] == 'steam:' else part(wide, COVER[gid]) if gid in COVER else picture(cover) if cover else wide
             shots = [trim(picture(shots[i])) for i in order[1:] if i < len(shots)]
         elif gid in TRAILER: wide, cover, shots = trailer(gid)
         else: (wide, cover), shots = metacritic(slug, PICK.get(gid)), []

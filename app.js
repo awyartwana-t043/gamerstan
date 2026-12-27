@@ -895,7 +895,7 @@
     const all = LOOKS.map(l => `<button data-look="${l[0]}" aria-pressed="${l[0] === LOOK}">${drops(l)}<span>${say(l[1])}</span></button>`).join("");
     find("looks").innerHTML = all;
     const list = find("tongue").querySelector(".list"); list.querySelectorAll("p, [data-look]").forEach(x => x.remove());
-    if (!list.querySelector(".sky")) { list.insertAdjacentHTML("beforeend", sky("small")); find("looks").insertAdjacentHTML("beforebegin", sky()); }
+    if (!list.querySelector(".sky")) { list.insertAdjacentHTML("beforeend", sky("small")); find("looks").insertAdjacentHTML("beforebegin", sky()); find("tongue").insertAdjacentHTML("beforebegin", sky("orb")); }
     list.querySelector(".sky").insertAdjacentHTML("beforebegin", `<p>${t("look")}</p>`); list.insertAdjacentHTML("beforeend", all);
     document.querySelectorAll(".sky").forEach(b => { b.setAttribute("aria-checked", LOOK !== "light"); b.ariaLabel = t("night"); b.style.removeProperty("--p"); });
   };
@@ -913,7 +913,7 @@
   // بە پەنجە ڕاکێشان: تۆپەکە لەگەڵ پەنجە دەڕوات، و کە بەری دەدەیت دەچێتە لای نزیکتر
   let slid = false;
   document.addEventListener("pointerdown", e => {
-    const b = e.target.closest(".sky"); slid = false; if (!b || e.button) return;
+    const b = e.target.closest(".sky:not(.orb)"); slid = false; if (!b || e.button) return;
     const from = +(LOOK !== "light"), all = b.offsetWidth * .58; let p = from;
     const drag = m => { const d = m.clientX - e.clientX; if (!slid && Math.abs(d) < 6) return; slid = true; b.classList.add("held"); b.style.setProperty("--p", p = Math.max(0, Math.min(1, from + d / all))); };
     const drop = m => {

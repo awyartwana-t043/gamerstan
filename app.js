@@ -653,6 +653,7 @@
     <p class="lead">${t("aboutText")}</p>
     <div class="person"><small>${t("founder")}</small><h2>${t("founderName")}</h2><p>${t("founderText")}</p></div>
     <h2>${t("mission")}</h2><p class="lead">${t("missionText")}</p>
+    <h2>${t("switches")}</h2><p class="lead">${t("moreWork")}. ${t("switchesText")}</p>${sky()}<a class="button" href="https://claude.ai/artifact/SjwMd8vSE3CbTTSoa8vzgV" target="_blank" rel="noopener">${t("openPage")}</a>
     <h2>${t("inNumbers")}</h2><div class="figures four">${[[GAMES.length, "found"], [COMPANIES.length, "companies"], [SERIES.length, "chains"], [LANGS.length, "langCount"]].map(([n, k]) => `<div><strong><span class="n">${num(n)}</span></strong><p>${t(k)}</p></div>`).join("")}</div>
     <h2>${t("how")}</h2><p class="lead">${t("howText")}</p>
     <h2>${t("rights")}</h2><p class="lead">${t("art")}</p></section>`;
@@ -889,12 +890,40 @@
   find("tongue").innerHTML = pop("lang", LANGS.map((l, i) => [i, l[1]]), L);
   // هەڵبژاردنی ڕەنگ: لە لیستی زمانەکان و لە خوارەوەی پەڕەکە
   const drops = l => `<span class="drops" aria-hidden="true">${l[2].map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
+  const sky = (size = "") => `<button class="sky ${size}" role="switch" dir="ltr" aria-checked="${LOOK !== "light"}" aria-label="${t("night")}"><i></i><b><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-34v-10M0 34v10M34 0h10M-34 0h-10M24-24l7-7M-24 24l-7 7M24 24l7 7M-24-24l-7-7"/></svg><span class="sun"></span><span class="ring"></span><span class="moon"></span></b></button>`;
   const drawLooks = () => {
     const all = LOOKS.map(l => `<button data-look="${l[0]}" aria-pressed="${l[0] === LOOK}">${drops(l)}<span>${say(l[1])}</span></button>`).join("");
     find("looks").innerHTML = all;
     const list = find("tongue").querySelector(".list"); list.querySelectorAll("p, [data-look]").forEach(x => x.remove());
-    list.insertAdjacentHTML("beforeend", `<p>${t("look")}</p>${all}`);
+    if (!list.querySelector(".sky")) { list.insertAdjacentHTML("beforeend", sky("small")); find("looks").insertAdjacentHTML("beforebegin", sky()); }
+    list.querySelector(".sky").insertAdjacentHTML("beforebegin", `<p>${t("look")}</p>`); list.insertAdjacentHTML("beforeend", all);
+    document.querySelectorAll(".sky").forEach(b => { b.setAttribute("aria-checked", LOOK !== "light"); b.ariaLabel = t("night"); b.style.removeProperty("--p"); });
   };
+  const dress = look => { wear(look); try { localStorage.setItem("look", LOOK); localStorage.setItem("night", NIGHT); } catch {} drawLooks(); };
+  // دوگمەی ڕۆژ و شەو: ڕەنگە نوێیەکە لە دوگمەکەوە بڵاو دەبێتەوە. ئەگەر وێبگەڕەکە کۆن بێت، یەکسەر دەگۆڕێت
+  const flip = b => {
+    const change = () => dress(LOOK === "light" ? NIGHT : "light"), root = document.documentElement;
+    if (calm.matches || !document.startViewTransition || root.matches(".dawn")) return change();
+    const r = b.lastElementChild.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("dawn");
+    const move = document.startViewTransition(change);
+    move.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 1100, easing: "cubic-bezier(.5, 0, .3, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    move.finished.finally(() => root.classList.remove("dawn"));
+  };
+  // بە پەنجە ڕاکێشان: تۆپەکە لەگەڵ پەنجە دەڕوات، و کە بەری دەدەیت دەچێتە لای نزیکتر
+  let slid = false;
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".sky"); slid = false; if (!b || e.button) return;
+    const from = +(LOOK !== "light"), all = b.offsetWidth * .58; let p = from;
+    const drag = m => { const d = m.clientX - e.clientX; if (!slid && Math.abs(d) < 6) return; slid = true; b.classList.add("held"); b.style.setProperty("--p", p = Math.max(0, Math.min(1, from + d / all))); };
+    const drop = m => {
+      for (const [k, f] of [["pointermove", drag], ["pointerup", drop], ["pointercancel", drop]]) b.removeEventListener(k, f);
+      b.classList.remove("held");
+      if (slid && m.type === "pointerup" && +(p > .5) !== from) flip(b); else b.style.removeProperty("--p");
+    };
+    for (const [k, f] of [["pointermove", drag], ["pointerup", drop], ["pointercancel", drop]]) b.addEventListener(k, f);
+    b.setPointerCapture(e.pointerId);
+  });
   // لە مۆبایل تەنها گۆی زەوی دیارە، بۆ ئەوەی جێگە بۆ گەڕان و لیستی من هەبێت
   find("lang").insertAdjacentHTML("beforeend", `<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>`);
 
@@ -946,10 +975,11 @@
     if (e.target.matches(".seek")) return;
     const b = e.target.closest("button"), a = e.target.closest("a");
     const open = b && b.matches(".open") && b.getAttribute("aria-expanded") === "false";
+    if (b && b.matches(".sky")) { if (!slid) flip(b); return slid = false; }
     shut(open && b);
     if (open) unfold(b);
     if (b && (b.id === "ask" || "ask" in b.dataset)) askOpen();
-    if (b && b.dataset.look) { try { localStorage.setItem("look", b.dataset.look); } catch {} wear(b.dataset.look); const at = b.closest("#tongue") ? "#tongue" : "#looks"; drawLooks(); document.querySelector(`${at} [data-look=${LOOK}]`).focus({ preventScroll: true }); }
+    if (b && b.dataset.look) { const at = b.closest("#tongue") ? "#tongue" : "#looks"; dress(b.dataset.look); document.querySelector(`${at} [data-look=${LOOK}]`).focus({ preventScroll: true }); }
     if (b && b.dataset.cups) openCups(gameOf(b.dataset.cups));
     if (b && b.dataset.pick) {
       const button = b.parentElement.previousElementSibling;

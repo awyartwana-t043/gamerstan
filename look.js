@@ -7,13 +7,14 @@ const LOOKS = [
   ["gold",  ["ڕەش و زێڕین", "ڕەش و زێڕین", "أسود وذهبي", "Black and gold"],             ["#14120e", "#423a2b", "#d9a52b"]],
   ["light", ["سپی و سوور", "سپی و سۆر", "أبيض وأحمر", "White and red"],                  ["#f6f5f2", "#cbc8c1", "#c92a22"]],
 ];
-let LOOK = "main";
+let LOOK = "main", NIGHT = "main";   // NIGHT: دوا ڕەنگی تۆخ، بۆ ئەوەی دوگمەی ڕۆژ و شەو بگەڕێتەوە سەری
 const wear = key => {
   LOOK = LOOKS.some(l => l[0] === key) ? key : "main";
+  if (LOOK !== "light") NIGHT = LOOK;
   document.documentElement.dataset.look = LOOK;
   document.querySelector("meta[name=theme-color]").content = LOOKS.find(l => l[0] === LOOK)[2][0];
 };
-try { wear(localStorage.getItem("look")); } catch { wear("main"); }
+try { wear(localStorage.getItem("night")); wear(localStorage.getItem("look")); } catch { wear("main"); }
 
 /* ئەو فایلانەی خۆیان نوێ دەبنەوە: ئەگەر یەکێکیان نەهات یان تێکچوو، ماڵپەڕەکە بەبێ ئەو کار دەکات (ناوەڕۆکی ڕاستەقینە شوێنی ئەمانە دەگرێتەوە) */
 const NONE = { LIVE: { at: "", now: {}, old: {}, sold: "", price: {} }, UPDATES: { at: "", list: {}, epic: [], wire: [] }, VIEWS: { at: "", list: {} }, PATCHES: {}, SHOTS: {}, LOGOS: {} };

@@ -215,6 +215,12 @@
 
   const GLASS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21"/></svg>`;
 
+  // نیشانەکانی سەرەوە: هەریەکەیان جوڵەی خۆی هەیە (style.css). glow: تیشکێک بەسەریاندا تێدەپەڕێت
+  const icon = (kind, inner) => `<svg class="${kind}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg><span class="ring"></span>`;
+  const LENS = icon("lens", `<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/><path class="lit" d="M7.3 9.9a3.4 3.4 0 0 1 2.6-2.7"/>`), RIBBON = icon("ribbon", `<path class="lit" d="M6 3h12v18l-6-4.5L6 21z"/><path d="M6 3h12v18l-6-4.5L6 21z"/>`);
+  const GLOBE = icon("globe", `<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="9" ry="9"/><ellipse cx="12" cy="12" rx="9" ry="9"/>`);
+  const glow = (...all) => all.forEach((b, n) => { if (b.matches(".go")) { b.classList.remove("go"); b.getBoundingClientRect(); } b.style.setProperty("--n", n); b.classList.add("go"); clearTimeout(b.rest); b.rest = setTimeout(() => b.classList.remove("go"), 1700 + n * 130); });
+
   /* ٤. ئەوەی بەکارهێنەر هەڵیبژاردووە */
   const F = { q: "", genre: "", mode: "", studio: "", sort: "live", free: false };  // فلتەرەکانی پەڕەی یارییەکان
   const STEP = 24;                                                         // هەر جارێک چەند یاری لە پەڕەی یارییەکان زیاد دەبێت
@@ -760,7 +766,7 @@
   };
 
   let clockwork;                                                           // ڕۆژژمێری پەڕەی یارییە داهاتووەکان
-  const badgeMine = () => { const n = mineCount(); find("mine").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>${n ? `<i class="n">${n > 99 ? "99" : n}</i>` : ""}`; };
+  const badgeMine = () => { const n = mineCount(); const b = find("mine"); if (!b.firstChild) b.innerHTML = RIBBON; b.querySelector("i")?.remove(); if (n) b.insertAdjacentHTML("beforeend", `<i class="n">${n > 99 ? "99" : n}</i>`); };
   const show = () => {
     const hash = location.hash.slice(1), was = drawn === L && !calm.matches && places();
     document.documentElement.lang = ["ckb", "kmr-Arab", "ar", "en"][L];
@@ -776,7 +782,7 @@
     menu.forEach(a => a.moving && a.moving.cancel());
     glide(find("menu"));
     if (was) settle(was);
-    find("ask").innerHTML = GLASS; find("ask").ariaLabel = t("searchGo");
+    if (!find("ask").firstChild) find("ask").innerHTML = LENS; find("ask").ariaLabel = t("searchGo");
     find("mine").ariaLabel = t("mine"); hash === "mine" ? find("mine").setAttribute("aria-current", "page") : find("mine").removeAttribute("aria-current");
     find("back").hidden = !hash || hash === "home"; find("back").ariaLabel = t("back");
     find("word").placeholder = find("word").ariaLabel = t("ask"); find("shut").textContent = t("close");
@@ -844,7 +850,15 @@
     box.innerHTML = hits.length ? `${near ? `<p class="note">${t("closest")}</p>` : ""}${kinds.map(k => { const list = hits.filter(x => x.kind === k); return `<h2>${t(k)}</h2>${list.slice(0, most[k] || 3).map(hit).join("")}${k === "games" && list.length > 6 ? `<a class="more" href="#games" data-q="${safe(q)}">${t("allHits")} <bdi>${safe(q)}</bdi></a>` : ""}`; }).join("")}` : `<div class="empty"><p>${t("nothing").split(". ")[0]}.</p></div>`;
     box.scrollTop = 0;
   };
-  const askOpen = () => { find("word").value = ""; drawHits(); find("search").showModal(); find("word").focus(); document.documentElement.classList.add("still"); };
+  const askOpen = (from = find("ask")) => {
+    const r = from.getBoundingClientRect(), box = find("search");
+    find("word").value = ""; drawHits(); box.showModal(); find("word").focus(); document.documentElement.classList.add("still");
+    if (calm.matches) return;
+    // لە مۆبایل: پەڕەی گەڕان لە نیشانەکەوە وەک بازنەیەک دەکرێتەوە. لە شاشەی گەورە: بەرز دەبێتەوە
+    if (innerWidth >= 700) return box.animate({ opacity: [0, 1], translate: ["0 14px", "0 0"] }, { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    box.animate({ clipPath: [`circle(23px at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] }, { duration: 480, easing: "cubic-bezier(.4, 0, .3, 1)" });
+  };
   // خەڵاتەکانی یارییەک لە پەنجەرەیەکی بچووکدا
   const sheet = find("sheet");
   const openCups = g => {
@@ -854,7 +868,7 @@
   };
   sheet.addEventListener("close", () => document.documentElement.classList.remove("still"));
   sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest("[data-shut], a")) sheet.close(); });
-  find("search").addEventListener("close", () => document.documentElement.classList.remove("still"));
+  find("search").addEventListener("close", () => { document.documentElement.classList.remove("still"); glow(find("ask")); });
   find("word").addEventListener("input", drawHits);
   find("search").addEventListener("keydown", e => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], list = [...find("hits").querySelectorAll("a, button")], at = list.indexOf(document.activeElement);
@@ -906,9 +920,10 @@
     if (calm.matches || !document.startViewTransition || root.matches(".dawn")) return change();
     const r = b.lastElementChild.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add("dawn");
+    b.classList.add("now");
     const move = document.startViewTransition(change);
     move.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 1100, easing: "cubic-bezier(.5, 0, .3, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-    move.finished.finally(() => root.classList.remove("dawn"));
+    move.finished.finally(() => { root.classList.remove("dawn"); b.classList.remove("now"); glow(find("mine"), find("lang"), find("ask")); });   // پاشان تیشکەکە بەسەر نیشانەکانی تەنیشتیدا تێدەپەڕێت
   };
   // بە پەنجە ڕاکێشان: تۆپەکە لەگەڵ پەنجە دەڕوات، و کە بەری دەدەیت دەچێتە لای نزیکتر
   let slid = false;
@@ -925,7 +940,7 @@
     b.setPointerCapture(e.pointerId);
   });
   // لە مۆبایل تەنها گۆی زەوی دیارە، بۆ ئەوەی جێگە بۆ گەڕان و لیستی من هەبێت
-  find("lang").insertAdjacentHTML("beforeend", `<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>`);
+  find("lang").insertAdjacentHTML("beforeend", GLOBE);
 
   // لیستەکان: کردنەوە و داخستن
   const shut = except => document.querySelectorAll(".open[aria-expanded=true]").forEach(b => b !== except && b.setAttribute("aria-expanded", false));
@@ -978,7 +993,8 @@
     if (b && b.matches(".sky")) { if (!slid) flip(b); return slid = false; }
     shut(open && b);
     if (open) unfold(b);
-    if (b && (b.id === "ask" || "ask" in b.dataset)) askOpen();
+    const orb = e.target.closest("#mine, #lang"); if (orb) glow(orb);   // گەڕان: کە پەڕەکەی دادەخرێت
+    if (b && (b.id === "ask" || "ask" in b.dataset)) askOpen(b);
     if (b && b.dataset.look) { const at = b.closest("#tongue") ? "#tongue" : "#looks"; dress(b.dataset.look); document.querySelector(`${at} [data-look=${LOOK}]`).focus({ preventScroll: true }); }
     if (b && b.dataset.cups) openCups(gameOf(b.dataset.cups));
     if (b && b.dataset.pick) {
@@ -1045,7 +1061,7 @@
     }
     if (b.dataset.trailer) b.outerHTML = `<div class="film-box"><iframe src="${YT}/embed/${b.dataset.trailer}?autoplay=1&playsinline=1&rel=0" title="${t("trailer")}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
     if (b.dataset.part && film.i !== +b.dataset.part) put(+b.dataset.part, true);
-    if (b.dataset.go) put(film.i + +b.dataset.go, true);
+    if (b.dataset.go && film?.list?.[film.i + +b.dataset.go]) put(film.i + +b.dataset.go, true);   // پێش ئەوەی لیستی بەشەکان بگات، هیچ ناکات
     if (b.id === "big") bigger(true);
     if (b.id === "small") bigger(false);
     if (b.id === "next") { shown += STEP; drawList(true); find("list").querySelectorAll(".cover")[shown - STEP].focus({ preventScroll: true }); }

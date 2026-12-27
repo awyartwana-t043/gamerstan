@@ -190,6 +190,7 @@ SOON = {'stranger-heaven': (4260840, 7), 'metro-2039': (2590240, 0), 'tomb-raide
     'n-stalker-2-ps5-mods': 'https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg', 'n-silksong-steelslayer': 'CEJm5_Rj8VY/0', 'n-first-light-sequel': (3768760, 6), 'n-ea-savvy': (2807960, 8),
     'n-sea-of-stars-free': (1244090, 2), 'n-japan-sales-december': 'HBhfkiULo2o/1', 'n-kotor-remake-cost': (2715540, 1),
     'n-deathloop-free': (1252330, 7), 'n-fortnite-refunds': 'u5qTQbZA2Ck/1', 'n-nintendo-pux': 'https://www.gematsu.com/wp-content/uploads/2026/12/Nintendo-PUX_12-24-26.jpg',
+    'n-unbeatable-free': (2240620, 9), 'n-kh-4-gold': 'FBlKkt0Vj3Y/3', 'n-pokopia-new-year': 'iYrGXvFK0Ro/3',
     'n-what-is-fps': (730, 4), 'n-ssd-or-hdd': (621060, 5)}
 
 games = {}

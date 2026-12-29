@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-29T14:59Z",
+"at": "2026-12-29T15:58Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -200,7 +200,7 @@ const UPDATES = {
   "repo": [[1795602393, "R.E.P.O. v0.5.4", "1850460852980616", "0.5.4"], [1795425222, "R.E.P.O. v0.5.3", "1849827110440975", "0.5.3"], [1794998107, "R.E.P.O. v0.5.2", "1849827110423646", "0.5.2"]],
   "peak": [[1797602393, "PEAK Patch 3.2.0: Bookworm badge, clipping fixes and controller tweaks!", "1852363463737278", "3.2.0"], [1794235493, "PEAK Patch 3.1.0: Longer room codes and fixes", "1848664643355717", "3.1.0"], [1792779320, "Patch Notes 3.0.1", "1847286114037507", "3.0.1"]],
   "schedule-1": [[1798340091, "v0.4.9: Visual Upgrade", "1852363463766965", "0.4.9"], [1798158441, "v0.4.9 Open Beta", "1852363463761178", "0.4.9"], [1798105945, "v0.4.8: Localization", "1852363463758740", "0.4.8"]],
-  "war-thunder": [[1798203336, "Update 2.63.0.47", "1852363463762609", "2.63.0.47"], [1798112677, "Update 2.63.0.42", "1852363463759141", "2.63.0.42"], [1797951452, "Update 2.63.0.32", "1852363463751693", "2.63.0.32"]],
+  "war-thunder": [[1798559549, "Update 2.63.0.50", "1852363463775142", "2.63.0.50"], [1798203336, "Update 2.63.0.47", "1852363463762609", "2.63.0.47"], [1798112677, "Update 2.63.0.42", "1852363463759141", "2.63.0.42"]],
   "wot": [[1795438823, "Update 2.4.2: A Taste of the Festive Season", "1849827110441606", "2.4.2"]],
   "poe-2": [[1797548409, "1.0 Loading Screens", "1852363463734180", "1.0"], [1797132418, "Path of Exile 2 1.0 Full Release is Here!", "1851729137124912", "1.0"], [1796943917, "Path of Exile 2: The Fall of Innocence - 1.0 Release Cinematic", "1851729137116544", "1.0"]],
   "geometry-dash": [[1792100199, "Update 2.209", "1846651706679358", "2.209"], [1789497994, "Geometry Dash 2.209 Trailer", "1843481262705410", "2.209"], [1768962355, "Update 2.2081", "1822556746155781", "2.2081"]],
@@ -228,7 +228,7 @@ const UPDATES = {
   "valorant": [[1796133600, "VALORANT Patch Notes 13.11", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11", "13.11"], [1794319200, "VALORANT Patch Notes 13.10", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-10", "13.10"], [1793106000, "VALORANT Patch Notes 13.09", "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-1309", "13.09"]],
   "minecraft": [[1798043100, "Minecraft Dungeons - 1.17.3 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51397591475469-Minecraft-Dungeons-1-17-3-Changelog", "1.17.3"], [1797980123, "Minecraft Dungeons - 1.17.2 Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51380959204365-Minecraft-Dungeons-1-17-2-Changelog", "1.17.2"], [1797248617, "Minecraft: Bedrock Edition 26.71 Hotfix Changelog", "https://feedback.minecraft.net/hc/en-us/articles/51139845580557-Minecraft-Bedrock-Edition-26-71-Hotfix-Changelog", "26.71"]]
 },
-"epic": [["Alien: Isolation", 1798473600, 1798560000], ["Mystery Game 14 - Holiday Sale 2026", 1798560000, 1798646400]],
+"epic": [["Alien: Isolation", 1798473600, 1798560000], ["The Survivalists", 1798560000, 1798646400], ["Mystery Game 15 - Holiday Sale 2026", 1798646400, 1798732800]],
 "wire": [
  [
   1798477200,

@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-29T16:59Z",
+"at": "2026-12-29T19:05Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -231,6 +231,12 @@ const UPDATES = {
 "epic": [["The Survivalists", 1798560000, 1798646400], ["Mystery Game 15 - Holiday Sale 2026", 1798646400, 1798732800]],
 "wire": [
  [
+  1798563900,
+  "Introducing the Lunar New Year Special Edition Controller",
+  "https://news.xbox.com/en-us/2026/12/29/xbox-lunar-new-year-special-edition-controller/",
+  "xbox"
+ ],
+ [
   1798560000,
   "Behind Closed Doors: The Unique Personalities of XBOX Studios",
   "https://news.xbox.com/en-us/2026/12/29/behind-closed-doors-the-unique-personalities-of-xbox-studios/",
@@ -318,12 +324,6 @@ const UPDATES = {
   1797644520,
   "Expanding the Worlds of Halo and Warcraft with Skydance",
   "https://news.xbox.com/en-us/2026/12/18/expanding-the-worlds-of-halo-and-warcraft-with-skydance/",
-  "xbox"
- ],
- [
-  1797634800,
-  "Dumpster Gang on PC: “Trash Talking” With Creators of the Viral Raccoon Game",
-  "https://news.xbox.com/en-us/2026/12/18/dumpster-gang-on-pc/",
   "xbox"
  ],
  [

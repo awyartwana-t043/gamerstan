@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-30T16:57Z",
+"at": "2026-12-30T17:53Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -232,6 +232,12 @@ const UPDATES = {
 "epic": [["Another Crab's Treasure", 1798646400, 1798732800], ["Mystery Game 16 - Holiday Sale 2026", 1798732800, 1799337600]],
 "wire": [
  [
+  1798650000,
+  "Does This Man Have the Strangest Job at an XBOX Studio?",
+  "https://news.xbox.com/en-us/2026/12/30/blizzard-historian-interview-xbox/",
+  "xbox"
+ ],
+ [
   1798648205,
   "PlayStation Plus Monthly Games for January: Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter",
   "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/",
@@ -325,12 +331,6 @@ const UPDATES = {
   1797858000,
   "Gear Up For The Holidays With XBOX Accessories",
   "https://news.xbox.com/en-us/2026/12/21/designed-for-xbox-holiday-gift-guide-2026/",
-  "xbox"
- ],
- [
-  1797644520,
-  "Expanding the Worlds of Halo and Warcraft with Skydance",
-  "https://news.xbox.com/en-us/2026/12/18/expanding-the-worlds-of-halo-and-warcraft-with-skydance/",
   "xbox"
  ],
  [

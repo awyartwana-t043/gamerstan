@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-30T08:59Z",
+"at": "2026-12-30T09:57Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -117,6 +117,7 @@ const UPDATES = {
   "metaphor": [[1761609644, "Patch Update 10/27/2025 - Security Update", "1814309641585550", ""], [1747876367, "LATAM Spanish Subtitles Now Available! (Patch 1.0.13.0)", "1800357164390918", "1.0.13.0"]],
   "sonic-frontiers": [[1692738015, "Sonic Frontiers – The Final Horizon Update arrives September 28", "5127964289192316802", ""], [1669955206, "Patch Notes - Version 1.10", "4979322040019028145", "1.10"]],
   "sonic-racing": [[1796771971, "Sonic Racing: CrossWorlds Ver.2.0.1 Patch Notes", "1851729137108377", "2.0.1"], [1793752166, "Sonic Racing: CrossWorlds Ver. 2.0.0 Patch Notes", "1848557880477277", "2.0.0"]],
+  "yakuza-7": [[1798621841, "Thank You for 1.5 Million Wishlists!", "1852363463777390", "1.5"]],
   "total-war-3": [[1796727815, "Patch 9.0.6", "1851095567590825", "9.0.6"], [1793703515, "Patch 9.0.5", "1847920302251502", "9.0.5"], [1792072759, "Patch 9.0.4", "1846651706677832", "9.0.4"]],
   "ff7-rebirth": [[1780446139, "Version 1.005 Release Notice", "1834602721183357", "1.005"], [1762274621, "Version 1.004 Release Notice", "1815034433038722", "1.004"], [1741256662, "Version 1.003 Release Notice", "1793384379368914", "1.003"]],
   "ff14": [[1794307268, "Patch 7.58 Notes", "1848664643358872", "7.58"], [1791887629, "Patch 7.57 Notes", "1846018067943613", "7.57"]],

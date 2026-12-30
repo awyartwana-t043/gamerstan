@@ -3,7 +3,7 @@
    date:    "2027-02-12" بەرواری تەواو، "2027" تەنها ساڵ، "2027-late" کۆتایی ساڵ، "2027-summer" هاوین
    by:      کۆمپانیای بڵاوکەرەوە      on: ئامێرەکان      steam: ژمارەکەی لە Steam      trailer: ڤیدیۆکە لە YouTube
    src:     سەرچاوەی بەروارەکە (ئەگەر نەبێت، پەڕەکەی Steam ـە)      series: زنجیرەکەی لە series.js
-   (لە 25ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
+   (لە 30ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
 const SOON = [
   { id: "stranger-heaven", name: "Stranger Than Heaven", date: "2027-01-15", by: "Sega", on: "PS5, Xbox Series, PC", steam: 4260840, trailer: "HUrFCyw5le4", series: "yakuza",
     about: ["چیرۆکی پەنجا ساڵ لە ژیانی پیاوانێک کە ماڵیان نییە. لە ژاپۆنی کۆندا بە مشت شەڕ دەکەن و بە مۆسیقا ناو دەردەکەن. لە دروستکەرانی Yakuza.",
@@ -42,6 +42,11 @@ const SOON = [
       "جیهانەکا ڤەکری یا ئەفسانەیی و کەنیدار. هەر بڕیارەکا تە ناڤدارییا تە دگوهۆڕیت. ژ چێکەرێن Forza Horizon.",
       "عالم خيالي مفتوح ومرح، يغيّر فيه كل قرار سمعتك. من صنّاع Forza Horizon.",
       "An open fairy-tale world with a sense of humour, where every choice changes your reputation. From the makers of Forza Horizon."] },
+  { id: "dark-heresy", name: "Warhammer 40,000: Dark Heresy", date: "2027-02-25", by: "Owlcat Games", on: "PS5, Xbox Series, PC", steam: 3710600, trailer: "PKccIqfBskc",
+    about: ["لە ڕیزی Inquisition ـدا لێکۆڵینەوە دەکەیت، تیمەکەت ڕابەری دەکەیت و بە نۆرە شەڕ دەکەیت. یارییەکی ڕۆڵگێڕانی پڕ چیرۆک لە جیهانی تاریکی Warhammer 40,000.",
+      "د ڕێزێن Inquisition دا ڤەکۆلینێ دکەی، تیما خۆ ب ڕێڤە دبەی و ب نۆرە شەڕی دکەی. یاریەکا ڕۆلگێڕانێ یا پڕ چیرۆک ژ جیهانا تاری یا Warhammer 40,000.",
+      "تحقق في صفوف Inquisition وتقود فريقك وتقاتل بنظام الأدوار. لعبة تقمص أدوار غنية بالقصة في عالم Warhammer 40,000 المظلم.",
+      "You investigate for the Inquisition, lead a team and fight in turns. A story-driven role-playing game in the dark world of Warhammer 40,000."] },
   { id: "state-of-decay-3", name: "State of Decay 3", date: "2027-03-02", by: "Secret Mode", on: "PS5, Xbox Series, PC", steam: 1340720, trailer: "yMrGSZfZRq4",
     about: ["لەگەڵ هاوڕێکانت کۆمەڵێک ڕزگاربوو بەڕێوە دەبەیت و لە جیهانێکی پڕ زۆمبیدا بنکە دروست دەکەیت. لە 2ی ئازار وەک دەسپێگەیشتنی زوو بۆ PC دێت.",
       "ل گەل هەڤالێن خۆ کۆمەکا ڕزگاربووییان ب ڕێڤە دبەی و ل جیهانەکا پڕ زۆمبی بنگەهان چێدکەی. ل 2ێ ئادارێ وەک گەهشتنا زوو بۆ PC دهێت.",

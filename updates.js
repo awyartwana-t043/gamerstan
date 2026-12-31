@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2026-12-31T09:58Z",
+"at": "2026-12-31T10:57Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -170,7 +170,7 @@ const UPDATES = {
   "dying-light-3": [[1793884011, "Update 1.8.1 – Immerse Gamepack by Embody is now LIVE!", "1848664643341260", "1.8.1"]],
   "expedition-33": [[1782807952, "Patch v1.5.6 is now live!", "1836506165561853", "1.5.6"], [1779899208, "Clair Obscur: Expedition 33 x Dispatch Bundle", "1833968530885924", ""], [1777015057, "Patch v1.5.5 is now LIVE!", "1830797770235150", "1.5.5"]],
   "arc-raiders": [[1798538630, "Store Update 2.12.0", "1852363463774233", "2.12.0"], [1797933692, "Store Update 2.11.0", "1852363463750811", "2.11.0"], [1797329008, "Store Update 2.10.0", "1851729137132783", "2.10.0"]],
-  "the-finals": [[1798106421, "Update 12.9.0", "1852363463758763", "12.9.0"], [1797501673, "Update 12.8.0", "1852363463728594", "12.8.0"], [1797411561, "Hotfix 12.7.1", "1852363463723721", "12.7.1"]],
+  "the-finals": [[1798711252, "Update 12.10.0", "1852363463781416", "12.10.0"], [1798106421, "Update 12.9.0", "1852363463758763", "12.9.0"], [1797501673, "Update 12.8.0", "1852363463728594", "12.8.0"]],
   "marvel-rivals": [[1798697340, "Marvel Rivals Version 20261231 Patch Notes", "1852363463780838", ""], [1798101702, "Marvel Rivals Version 20261224 Patch Notes", "1852363463758542", ""], [1797494014, "Marvel Rivals Version 20261217 Patch Notes", "1852363463728175", ""]],
   "where-winds-meet": [[1798205917, "Version 2.5 Optimization and Fixes Announcement (December 25)", "1852363463762696", "2.5"], [1798169356, "[Blossoms in Bloom] Version 2.5.2 Update Overview - December 25", "1852363463761462", "2.5.2"], [1795787510, "Version 2.4 Patch Notes: Optimizations and Bug Fixes (November 27)", "1850460852989719", "2.4"]],
   "crimson-desert": [[1797507389, "Patch Notes Version 2.07.03", "1852363463728956", "2.07.03"], [1797487456, "Patch Notes Version 2.07.02", "1852363463727849", "2.07.02"], [1796978593, "Patch Notes Version 2.07.01", "1851729137118370", "2.07.01"]],

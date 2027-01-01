@@ -1,6 +1,6 @@
 /* ئەم فایلە بە tools/update.py دروست دەکرێت، بە دەست مەیگۆڕە */
 const UPDATES = {
-"at": "2027-01-01T15:56Z",
+"at": "2027-01-01T16:55Z",
 "list": {
   "gta-sa": [[1731493264, "Title Update Notes 1.112", "1783238125175422", "1.112"]],
   "gta-vc": [[1731493286, "Title Update Notes 1.112", "1783238125175423", "1.112"]],
@@ -232,6 +232,12 @@ const UPDATES = {
 "epic": [["PAYDAY 3", 1798732800, 1799337600]],
 "wire": [
  [
+  1798819200,
+  "14 most-wanted PS5 games of early 2027",
+  "https://blog.playstation.com/2027/01/01/14-most-wanted-ps5-games-of-early-2027/",
+  "ps"
+ ],
+ [
   1798650000,
   "Does This Man Have the Strangest Job at an XBOX Studio?",
   "https://news.xbox.com/en-us/2026/12/30/blizzard-historian-interview-xbox/",
@@ -343,12 +349,6 @@ const UPDATES = {
   1797616835,
   "Share of the Week: Grand Theft Auto VI – Jason and Lucia",
   "https://blog.playstation.com/2026/12/18/share-of-the-week-grand-theft-auto-vi-jason-and-lucia/",
-  "ps"
- ],
- [
-  1797606066,
-  "Fate/Extra Record demo launches on PS5 today",
-  "https://blog.playstation.com/2026/12/18/fate-extra-record-demo-launches-on-ps5-today/",
   "ps"
  ]
 ]

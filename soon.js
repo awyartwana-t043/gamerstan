@@ -3,13 +3,19 @@
    date:    "2027-02-12" بەرواری تەواو، "2027" تەنها ساڵ، "2027-late" کۆتایی ساڵ، "2027-summer" هاوین
    by:      کۆمپانیای بڵاوکەرەوە      on: ئامێرەکان      steam: ژمارەکەی لە Steam      trailer: ڤیدیۆکە لە YouTube
    src:     سەرچاوەی بەروارەکە (ئەگەر نەبێت، پەڕەکەی Steam ـە)      series: زنجیرەکەی لە series.js
-   (لە 30ی کانوونی یەکەمی 2026 دا پشکنراون)                                                         */
+   (لە 2ی کانوونی دووەمی 2027 دا پشکنراون)                                                         */
 const SOON = [
   { id: "stranger-heaven", name: "Stranger Than Heaven", date: "2027-01-15", by: "Sega", on: "PS5, Xbox Series, PC", steam: 4260840, trailer: "HUrFCyw5le4", series: "yakuza",
     about: ["چیرۆکی پەنجا ساڵ لە ژیانی پیاوانێک کە ماڵیان نییە. لە ژاپۆنی کۆندا بە مشت شەڕ دەکەن و بە مۆسیقا ناو دەردەکەن. لە دروستکەرانی Yakuza.",
       "چیرۆکا پێنجی سالان ژ ژیانا زەلامێن بێ مال. ل ژاپۆنا کەڤن ب مستان شەڕی دکەن و ب مۆزیکێ ناڤدار دبن. ژ چێکەرێن Yakuza.",
       "قصة خمسين عامًا من حياة رجال بلا بيت، يقاتلون بقبضاتهم في اليابان القديمة ويشتهرون بالموسيقى. من صنّاع Yakuza.",
       "Fifty years in the lives of men with no home, who fight with their fists in old Japan and make a name through music. From the makers of Yakuza."] },
+  { id: "ananta", name: "Ananta", date: "2027-01-15", by: "NetEase", on: "PS5, PC, Mobile", steam: 4814120, trailer: "p5qLy5r5fY8",
+    src: "https://www.gematsu.com/2026/08/ananta-launches-january-15-2027",
+    about: ["یارییەکی جیهان کراوەی بەخۆڕایی بە شێوازی ئەنیمێ. لە شاری گەورەی Nova City دەگەڕێیت، بە چەند کارەکتەرێک یاری دەکەیت و شەڕ دەکەیت.",
+      "یاریەکا جیهان ڤەکری یا بێ بەرامبەر ب شێوازێ ئەنیمێ. ل باژێرێ مەزن Nova City دگەڕێی، ب چەند کارەکتەران یاری دکەی و شەڕی دکەی.",
+      "لعبة عالم مفتوح مجانية بأسلوب الأنمي. تتجول في مدينة Nova City الكبيرة وتلعب بعدة شخصيات وتقاتل.",
+      "A free open-world game in anime style. Explore the big Nova City, play as several characters and fight."] },
   { id: "until-dawn-sequel", name: "Until Dawn 2", date: "2027-01-28", by: "PlayStation", on: "PS5", trailer: "QpVZ9OvRLZI",
     src: "https://blog.playstation.com/2026/09/03/until-dawn-2-launches-january-28/",
     about: ["تیمێکی یوتیوب کە ڕاوی تارمایی ساختە دەکەن، لە دوورگەی Akishima تووشی ترسی ڕاستەقینە دەبن. هەڵبژاردنەکانت دیاری دەکەن کێ بە زیندوویی دەمێنێتەوە.",
@@ -58,6 +64,11 @@ const SOON = [
       "کێربی، تۆپێ پەمەیی یێ Nintendo، دچیتە جیهانەکا نوی یا سێ دووری. یاریەکا خۆشە بۆ هەمی ژییان.",
       "كيربي، كرة Nintendo الوردية، في عالم جديد ثلاثي الأبعاد. لعبة ممتعة لكل الأعمار.",
       "Kirby, Nintendo's pink hero, explores a new 3D world. A cheerful game for every age."] },
+  { id: "wo-long-2", name: "Wo Long 2: Wings of Ember", date: "2027-03-04", by: "Koei Tecmo", on: "PS5, Xbox Series, Switch 2, PC", steam: 4507990, trailer: "1L6Fta_Ipa4",
+    about: ["یارییەکی شەڕی قورس لە چینی کۆن، لە سەردەمی سێ شانشینەکەدا. بە هونەرە شەڕییەکانی چین دژی سەرکردە و دێوەکان دەجەنگیت. لە Team Ninja.",
+      "یاریەکا شەڕی یا ب زەحمەت ل چینا کەڤن، د سەردەمێ سێ شاهنشینان دا. ب هونەرێن شەڕی یێن چینێ دژی سەرکردە و دێوان دجەنگی. ژ Team Ninja.",
+      "لعبة قتال صعبة في الصين القديمة في عصر الممالك الثلاث. تواجه القادة والشياطين بفنون القتال الصينية. من Team Ninja.",
+      "A tough action game in ancient China, in the Three Kingdoms period. You face generals and demons with Chinese martial arts. From Team Ninja."] },
   { id: "duskbloods", name: "The Duskbloods", date: "2027-03-18", by: "Nintendo", on: "Switch 2", trailer: "qZuKlmlkROI",
     src: "https://www.nintendo.com/us/whatsnew/fromsoftwares-the-duskbloods-launch-date-announced-at-the-game-awards-2026-coming-exclusively-for-nintendo-switch-2-on-march-18-2027/",
     about: ["یاریی نوێی FromSoftware، دروستکەرانی Elden Ring. یاریزانان بە ئۆنلاین وەک شەڕڤانی خوێنخۆر بەرامبەر یەکتر و دڕندەکان دەوەستن. تەنها بۆ Switch 2.",

@@ -193,6 +193,8 @@ SOON = {'stranger-heaven': (4260840, 7), 'metro-2039': (2590240, 0), 'tomb-raide
     'n-deathloop-free': (1252330, 7), 'n-fortnite-refunds': 'u5qTQbZA2Ck/1', 'n-nintendo-pux': 'https://www.gematsu.com/wp-content/uploads/2026/12/Nintendo-PUX_12-24-26.jpg',
     'n-unbeatable-free': (2240620, 9), 'n-kh-4-gold': 'FBlKkt0Vj3Y/3', 'n-pokopia-new-year': 'iYrGXvFK0Ro/3',
     'dark-heresy': (3710600, 2), 'n-dark-heresy-delay': (3710600, 4), 'n-survivalists-free': (897450, 6), 'n-xbox-lunar-controller': 'rQSttYjVq0U/2',
+    'ananta': (4814120, 3), 'wo-long-2': (4507990, 5), 'n-payday-3-free': (1272080, 0), 'n-forza-6-ps5': 'zaju5ZsBAWk/2#0,.17,.83,1', 'n-meccha-22m': (4704690, 0),
+    'n-ps-plus-yotei-legends': 'https://blog.playstation.com/tachyon/2026/12/dbd9ad4891f0a91b258ff91ff44c7748bfe25678.jpg',
     'n-what-is-fps': (730, 4), 'n-ssd-or-hdd': (621060, 5)}
 
 games = {}

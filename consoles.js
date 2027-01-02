@@ -1,8 +1,12 @@
 /* PlayStation و Xbox: یارییەکانی ئەم مانگە، ئەوانەی دەڕۆن، داشکاندن و نوێکردنەوەی سیستم. هەر مانگێک نوێ دەکرێتەوە.
    games: [ناو، تێبینی (ئامێر یان بەروار)، ژمارەی یارییەکە لەم سایتەدا (ئەگەر هەبێت)]        src: سەرچاوە            */
 const CONSOLES = {
-  ps: { name: "PlayStation", img: "god-of-war", checked: "2026-12-30",
+  ps: { name: "PlayStation", img: "god-of-war", checked: "2027-01-02",
     blocks: [
+      { title: ["PS Plus لە 5ی کانوونی دووەمەوە", "PS Plus ژ 5ێ کانوینا دووێ وەرە", "PS Plus من 5 كانون الثاني", "PS Plus from 5 January"],
+        text: ["یارییەکانی مانگی نوێ بۆ هەموو ئەندامانی PS Plus، تا 1ی شوبات. Legends یارییەکی سەربەخۆیە و Ghost of Yōtei ـی سەرەکیی لەگەڵدا نییە.", "یاریێن مەها نوی بۆ هەمی ئەندامێن PS Plus، هەتا 1ێ شواتێ. Legends یاریەکا سەربخۆیە و Ghost of Yōtei یا سەرەکی دگەل نینە.", "ألعاب الشهر الجديد لكل مشتركي PS Plus حتى 1 شباط. Legends لعبة مستقلة ولا تشمل Ghost of Yōtei الأساسية.", "The new month's games for every PS Plus member, until 1 February. Legends stands alone and does not include the main Ghost of Yōtei."],
+        games: [["Ghost of Yōtei Legends", "PS5"], ["Kena: Bridge of Spirits", "PS5, PS4"], ["Party Animals", "PS5"], ["Tails of Iron 2: Whiskers of Winter", "PS5, PS4"]],
+        src: ["PlayStation Blog", "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/"] },
       { title: ["یارییەکانی مانگ لە PS Plus", "یاریێن مەهێ ل PS Plus", "ألعاب الشهر على PS Plus", "PS Plus games of the month"],
         text: ["بۆ هەموو ئەندامانی PS Plus، تا 4ی کانوونی دووەم. کە وەرتگرتن، تا ئەندام بیت دەمێننەوە.", "بۆ هەمی ئەندامێن PS Plus، هەتا 4ێ کانوینا دووێ. دەمێ تە وەرگرتن، هەتا ئەندام بی دمینن.", "لكل مشتركي PS Plus حتى 4 كانون الثاني. تبقى لك ما دمت مشتركًا.", "For every PS Plus member until 4 January. Once claimed, they stay as long as you are a member."],
         games: [["Tony Hawk's Pro Skater 3+4", "PS5, PS4", "tony-hawk-3"], ["Dragon Ball Xenoverse 2", "PS5, PS4"], ["Amnesia: The Bunker", "PS4"]],
@@ -28,7 +32,7 @@ const CONSOLES = {
           ["Child accounts can now play PS5 games from the cloud if they have PS Plus Premium.", "Parents set the playing time in the PlayStation Family app.", "The quick menu has a new design, and there are more accessibility settings."]],
         src: ["PlayStation Blog", "https://blog.playstation.com/2026/12/07/playstation-portal-update-brings-cloud-streaming-for-child-accounts-redesigned-quick-menu-more/"] },
     ] },
-  xbox: { name: "Xbox", img: "gears-1", checked: "2026-12-30",
+  xbox: { name: "Xbox", img: "gears-1", checked: "2027-01-02",
     blocks: [
       { title: ["نوێ لە Game Pass", "نوی ل Game Pass", "جديد Game Pass", "New on Game Pass"],
         text: ["ئەوانەی لە کانوونی یەکەم هاتن. لیستی داهاتوو لە کانوونی دووەم ڕادەگەیەنرێت.", "ئەوێن ل کانوینا ئێکێ هاتین. لیستا بهێت ل کانوینا دووێ دهێتە ڕاگەهاندن.", "ما وصل في كانون الأول. وتُعلن القائمة التالية في كانون الثاني.", "What arrived in December. The next list is announced in January."],
@@ -38,9 +42,6 @@ const CONSOLES = {
         text: ["لە 17ی کانوونی یەکەمەوە، ئەم پاشکۆیانە بۆ ئەندامانی Game Pass زیادە پارەیان ناوێت.", "ژ 17ێ کانوینا ئێکێ وەرە، ئەڤ پاشکۆیە بۆ ئەندامێن Game Pass پارێن زێدە نەڤێن.", "منذ 17 كانون الأول هذه الإضافات لمشتركي Game Pass دون دفع إضافي.", "Since 17 December, Game Pass members get these expansions at no extra cost."],
         games: [["Starfield: Shattered Space", "", "starfield"], ["DOOM Eternal: The Ancient Gods", "", "doom-eternal"], ["Wolfenstein II: The Freedom Chronicles", "", "wolfenstein-2"], ["Prey: Mooncrash", ""], ["RAGE: The Scorchers", ""]],
         src: ["Xbox Wire", "https://news.xbox.com/en-us/2026/12/17/bethesda-dlc-xbox-game-pass/"] },
-      { title: ["لە 31ی کانوونی یەکەم دەڕۆن", "ل 31ێ کانوینا ئێکێ دچن", "تغادر في 31 كانون الأول", "Leaving on 31 December"],
-        games: [["Visions of Mana", ""], ["Trials of Mana", ""], ["Legend of Mana", ""], ["Final Fantasy", ""], ["House Flipper", ""], ["Nickelodeon All-Star Brawl 2", ""], ["Brews & Bastards", ""], ["Arkheron", ""]],
-        src: ["Xbox Wire", "https://news.xbox.com/en-us/2026/12/01/xbox-game-pass-december-2026-wave-1/"] },
       { title: ["ئەوەی لە سیستمی Xbox تاقی دەکرێتەوە", "ئەوا ل سیستەمێ Xbox دهێتە تاقیکرن", "ما يُختبر في نظام Xbox", "Being tested on the Xbox system"], date: "2026-12-09",
         list: [["دەتوانیت باکگراوندی جووڵاو بۆ شاشەی سەرەکی خۆت دروست بکەیت.", "بەشی What's New باشتر کراوە و یەکسەر دەتباتە سەر تایبەتمەندییە نوێیەکان.", "نیشانەی Mythic بۆ ئەوانەی دەستکەوتی زۆریان هەیە. ئەمەیان بۆ هەموو کەسە، ئەوانی تر سەرەتا بۆ Xbox Insiders ـن."],
           ["دشێی باکگراوندەکێ لڤۆک بۆ شاشا سەرەکی ب خۆ چێبکەی.", "پشکا What's New باشتر بوویە و ئێکسەر تە دبەتە سەر تایبەتمەندیێن نوی.", "نیشانێن Mythic بۆ ئەوێن دەستکەفتیێن زۆر هەین. ئەڤە بۆ هەمی کەسانە، یێن دی دەستپێکێ بۆ Xbox Insidersـان نە."],
